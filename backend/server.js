@@ -78,6 +78,20 @@ const {
   revokeAllSessions
 } = require("./src/services/authService");
 
+const {
+  listStudyPacks,
+  getStudyPack,
+  getStudyBook,
+  matchStudyPackForJob,
+  upsertStudyPack,
+  seedLocalStudyPacksToMongo
+} = require("./src/services/studyPackService");
+
+const {
+  getGeneratorCapabilities,
+  generateOrQueueStudyPack
+} = require("./src/services/studyGeneratorService");
+
 let isScrapingInProgress = false;
 const detailsCache = new Map();
 
@@ -252,6 +266,132 @@ const server = createServer(async (request, response) => {
       return;
     }
     response.end(JSON.stringify({ status: "ok", message: "Node.js is running", isScraping: isScrapingInProgress }));
+    return;
+  }
+
+  // Study Hub API: Interactive Textbooks, Syllabus Labs & Spread-Aligned MCQs
+  if (url.pathname === "/api/study/packs" && request.method === "GET") {
+    try {
+      const q = url.searchParams.get("q") || "";
+      const packs = await listStudyPacks({ q });
+      response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: true, data: packs, meta: { total: packs.length } }));
+    } catch (err) {
+      response.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (url.pathname === "/api/study/pack" && request.method === "GET") {
+    const id = url.searchParams.get("id");
+    if (!id) {
+      response.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: false, error: "Missing pack id" }));
+      return;
+    }
+    try {
+      const pack = await getStudyPack(id);
+      if (!pack) {
+        response.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
+        response.end(JSON.stringify({ success: false, error: "Study pack not found" }));
+        return;
+      }
+      response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: true, data: pack }));
+    } catch (err) {
+      response.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (url.pathname === "/api/study/book" && request.method === "GET") {
+    const packId = url.searchParams.get("packId");
+    const bookId = url.searchParams.get("bookId") || "book1";
+    if (!packId) {
+      response.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: false, error: "Missing packId" }));
+      return;
+    }
+    try {
+      const book = await getStudyBook(packId, bookId);
+      if (!book) {
+        response.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
+        response.end(JSON.stringify({ success: false, error: "Study book not found" }));
+        return;
+      }
+      response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: true, data: book }));
+    } catch (err) {
+      response.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (url.pathname === "/api/study/match" && request.method === "GET") {
+    try {
+      const jobId = url.searchParams.get("jobId") || "";
+      const title = url.searchParams.get("title") || "";
+      const sector = url.searchParams.get("sector") || "";
+      const match = await matchStudyPackForJob({ jobId, title, sector });
+      response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: true, data: match }));
+    } catch (err) {
+      response.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (url.pathname === "/api/study/capabilities" && request.method === "GET") {
+    response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+    response.end(JSON.stringify({ success: true, data: getGeneratorCapabilities() }));
+    return;
+  }
+
+  if (url.pathname === "/api/study/generate" && request.method === "POST") {
+    const clientIp = getClientIp(request);
+    if (isRateLimited(clientIp, 5, 60000)) {
+      response.writeHead(429, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: false, error: "Rate limit exceeded. Please try again in a minute." }));
+      return;
+    }
+    try {
+      const body = await parseBody(request);
+      const result = await generateOrQueueStudyPack(body);
+      response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: true, data: result }));
+    } catch (err) {
+      response.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (url.pathname === "/api/study/import" && request.method === "POST") {
+    const auth = await verifyAdminPermission(request, url);
+    if (!auth.authorized) {
+      response.writeHead(auth.reason === "forbidden" ? 403 : 401, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: false, error: "Admin authorization required" }));
+      return;
+    }
+    try {
+      const body = await parseBody(request);
+      if (body && body.seedLocal) {
+        const resSeed = await seedLocalStudyPacksToMongo();
+        response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        response.end(JSON.stringify({ success: true, data: resSeed }));
+        return;
+      }
+      const saved = await upsertStudyPack(body);
+      response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: true, data: saved }));
+    } catch (err) {
+      response.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: false, error: err.message }));
+    }
     return;
   }
 
@@ -1198,6 +1338,8 @@ const server = createServer(async (request, response) => {
     requestedPath = "/contact.html";
   } else if (requestedPath === "/disclaimer" || requestedPath === "/disclaimer/") {
     requestedPath = "/disclaimer.html";
+  } else if (requestedPath === "/study" || requestedPath === "/study/") {
+    requestedPath = "/study.html";
   } else if (["/jobs", "/results", "/admit-cards", "/answer-keys", "/syllabus"].includes(requestedPath.replace(/\/$/, ""))) {
     requestedPath = "/index.html";
   }

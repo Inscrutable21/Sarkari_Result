@@ -1,0 +1,37 @@
+{
+  "packId": "uppsc-ro-aro",
+  "title": "UPPSC RO / ARO 2026 — Prelims & Mains Textbook & MCQ Lab",
+  "examCode": "UPPSC RO/ARO",
+  "subtitle": "General Studies (UP Special & Polity) • Samanya Hindi (60 Marks Scoring Paper)",
+  "sector": "Civil Services & State PSC",
+  "matchKeywords": [
+    "uppsc",
+    "ro aro",
+    "review officer",
+    "samiksha adhikari"
+  ],
+  "linkedJobIds": [
+    "uppsc-ro-aro-jun26"
+  ],
+  "syllabusSummary": [
+    "Book 1: General Studies — UP Special, Indian Polity, Agriculture & Census",
+    "Book 2: Samanya Hindi — Vilom, Paryayvachi, Tatsam-Tadbhav & Vartani Shuddhi"
+  ],
+  "booksMeta": [
+    {
+      "id": "book1",
+      "title": "Book 1: UP Special & General Studies",
+      "shortTitle": "UP Special & GS",
+      "fullTitle": "UPPSC RO/ARO GENERAL STUDIES & UTTAR PRADESH SPECIAL",
+      "badge": "UPPSC RO/ARO — Book 1",
+      "category": "Paper 1 (140 Marks)",
+      "description": "Targeted preparation for Uttar Pradesh districts, ODOP, Census 2011, Agriculture, and State Polity.",
+      "stats": "2 Spreads • 4 Pages • 8 MCQs Aligned",
+      "coverClass": "book3-theme",
+      "spreadsCount": 2,
+      "mcqsCount": 8
+    }
+  ],
+  "generatedBy": "antigravity",
+  "updatedAt": "2026-11-26T19:44:32.121Z"
+}

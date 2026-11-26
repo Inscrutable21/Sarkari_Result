@@ -44,6 +44,10 @@
       "destination": "/disclaimer.html"
     },
     {
+      "source": "/study",
+      "destination": "/study.html"
+    },
+    {
       "source": "/robots.txt",
       "destination": "/robots.txt"
     },

@@ -1,0 +1,92 @@
+{
+  "packId": "dsssb-jsa-cyber-forensic",
+  "title": "DSSSB JSA (Cyber Forensic) — 5-Book Digital Textbook & 1,000 MCQ Lab",
+  "examCode": "DSSSB",
+  "subtitle": "Cyber Law (IT Act, BNS, BSA) • Digital Forensics SOPs • RAM Forensics • Mobile & CDR • InfoSec & VAPT",
+  "sector": "State Subordinate & Welfare",
+  "matchKeywords": [
+    "dsssb",
+    "cyber forensic",
+    "junior scientific assistant",
+    "delhi subordinate"
+  ],
+  "linkedJobIds": [
+    "dsssb-various-post-oct26"
+  ],
+  "syllabusSummary": [
+    "Book 1: Cyber Crimes, IT Act 2000, BNS 2023 & BSA 2023 Electronic Evidence",
+    "Book 2: Digital Forensics Branches, Crime Scene SOPs, Chain of Custody & Carving",
+    "Book 3: Volatile Memory (RAM) Forensics, Volatility 3 & Kernel Structures",
+    "Book 4: Mobile Device Forensics (Android/iOS), BFU/AFU & CDR Triangulation",
+    "Book 5: Information Security, Cryptography (AES/RSA/PKI), Steganography & VAPT"
+  ],
+  "booksMeta": [
+    {
+      "id": "book1",
+      "title": "Book 1: Cyber Law & Crimes",
+      "shortTitle": "Cyber Crimes, Offences & Penalties",
+      "fullTitle": "CYBER CRIMES AND RELATED OFFENCES & PENALTIES",
+      "badge": "DSSSB JSA (Cyber Forensic) — Book 1",
+      "category": "Statutory Law & Offences",
+      "description": "Authoritative Treatise, Statutory Analysis & Real-World Forensic Case Studies under IT Act 2000, BNS 2023, and BSA 2023.",
+      "stats": "20 Spreads • 40 Pages • 200 MCQs Aligned",
+      "coverClass": "book1-theme",
+      "spreadsCount": 20,
+      "mcqsCount": 200
+    },
+    {
+      "id": "book2",
+      "title": "Book 2: Digital Forensics SOPs",
+      "shortTitle": "Digital Forensics & Incident Response",
+      "fullTitle": "DIGITAL FORENSICS INVESTIGATION & EVIDENCE HANDLING",
+      "badge": "DSSSB JSA (Cyber Forensic) — Book 2",
+      "category": "Practical Forensics & Investigation",
+      "description": "Comprehensive Operational SOPs, Artifact Carving & Lab Analysis under RFC 3227, NTFS, MBR/GPT, Registry & BSA 2023.",
+      "stats": "20 Spreads • 40 Pages • 200 MCQs Aligned",
+      "coverClass": "book2-theme",
+      "spreadsCount": 20,
+      "mcqsCount": 200
+    },
+    {
+      "id": "book3",
+      "title": "Book 3: RAM & Memory Forensics",
+      "shortTitle": "RAM & Memory Forensics",
+      "fullTitle": "VOLATILE MEMORY FORENSICS & MALWARE ARTIFACT ANALYSIS",
+      "badge": "DSSSB JSA (Cyber Forensic) — Book 3",
+      "category": "RAM Analysis & Volatility",
+      "description": "Comprehensive 80-Page Deep Dive: Volatile RAM Acquisition, Kernel Data Structures (_EPROCESS, PEB/TEB, VAD Trees), Volatility 3, Code Injection Evasions, Linux Memory Forensics, BitLocker Key Carving, and WinDbg Kernel Debugging (4 In-Depth Pages per Syllabus Topic).",
+      "stats": "40 Spreads • 80 Pages • 20 Topics (4 Pages/Topic) • 200 Aligned MCQs",
+      "coverClass": "book3-theme",
+      "spreadsCount": 40,
+      "mcqsCount": 200
+    },
+    {
+      "id": "book4",
+      "title": "Book 4: Mobile & Telecom Forensics",
+      "shortTitle": "Mobile & Telecom Forensics",
+      "fullTitle": "MOBILE DEVICE & TELECOMMUNICATIONS FORENSICS",
+      "badge": "DSSSB JSA (Cyber Forensic) — Book 4",
+      "category": "Mobile & Network Forensics",
+      "description": "DSSSB Exam-Focused Revision (40-Page Hinglish Edition): Basics of Mobile Devices, Mobile Communications, Triage, 4-Tier Acquisitions, Hardware Probing (JTAG/EDL/Chip-Off), Rooting, App Permissions, Jailbreaking, Android OS Architecture, Logcat Logging, SQLite Databases, WhatsApp & Media Artifacts, Android Forensic Tools, FDE vs FBE, iOS Architecture & SEP, APFS & Protection Classes, iOS Logging & TCC, iOS Tools & GrayKey, BFU vs AFU, Pagers & Wearables, and CDR/Tower Dump Analysis.",
+      "stats": "20 Spreads • 40 Pages • 20 Syllabus Topics • 200 Aligned MCQs",
+      "coverClass": "book4-theme",
+      "spreadsCount": 20,
+      "mcqsCount": 200
+    },
+    {
+      "id": "book5",
+      "title": "Book 5: InfoSec, Crypto & VAPT",
+      "shortTitle": "InfoSec, Crypto & VAPT",
+      "fullTitle": "INFORMATION SECURITY, CRYPTOGRAPHY & VAPT",
+      "badge": "DSSSB JSA (Cyber Forensic) — Book 5",
+      "category": "Cyber Security & VAPT",
+      "description": "DSSSB Exam-Focused Revision (40-Page Hinglish Edition): Information Security, CIA Triad, AAA & Non-repudiation, Crypto vs Stego, Symmetric (DES/AES) & Asymmetric (RSA/DH/ECC), Hashing (SHA-2/SHA-3/HMAC), Cryptanalysis, Digital Signatures & X.509 Certificates, Steganalysis, VAPT, CVEs, CVSS v3.1, VA Tools & Pentest Tools.",
+      "stats": "20 Spreads • 40 Pages • 20 Syllabus Topics • 200 Aligned MCQs",
+      "coverClass": "book5-theme",
+      "spreadsCount": 20,
+      "mcqsCount": 200
+    }
+  ],
+  "generatedBy": "antigravity",
+  "updatedAt": "2026-11-26T19:39:02.151Z"
+}

@@ -4,7 +4,7 @@
  */
 
 import { state } from '../state.js';
-import { fetchPostingDetails } from '../api.js';
+import { fetchPostingDetails, matchStudyPackForJob, requestStudyPackGeneration } from '../api.js';
 import { escapeHtml, safeLink, calculateDaysLeft } from './utils.js';
 import { showToast } from './toast.js';
 
@@ -200,6 +200,85 @@ export function renderModalContent(item) {
       trackerBannerEl.style.display = 'none';
       trackerBannerEl.innerHTML = '';
     }
+  }
+
+  // Interactive Study Books & QnA Banner
+  const studyBannerEl = document.getElementById('modal-study-banner');
+  if (studyBannerEl) {
+    studyBannerEl.innerHTML = `<div class="job-tracker-modal-card" style="background: linear-gradient(135deg, rgba(14,165,233,0.08), rgba(185,28,28,0.06)); border-color: rgba(14,165,233,0.28);">
+      <div class="tracker-info">
+        <div class="tracker-badge" style="background: rgba(14,165,233,0.15); color: #0369a1;">📚 3D Textbook &amp; MCQ Lab</div>
+        <div class="tracker-text"><strong>Checking syllabus study pack...</strong></div>
+      </div>
+    </div>`;
+
+    matchStudyPackForJob({ id: item.id || '', title: item.title || '', sector: item.sector || '' })
+      .then(res => {
+        const match = res?.data;
+        if (match && match.pack) {
+          const p = match.pack;
+          const booksCount = (p.booksMeta || []).length;
+          const mcqsCount = (p.booksMeta || []).reduce((s, b) => s + (b.mcqsCount || 0), 0);
+          studyBannerEl.innerHTML = `
+            <div class="job-tracker-modal-card" style="background: linear-gradient(135deg, rgba(14,165,233,0.1), rgba(16,185,129,0.08)); border-color: rgba(14,165,233,0.35);">
+              <div class="tracker-info">
+                <div class="tracker-badge" style="background: rgba(14,165,233,0.18); color: #0369a1;">📚 Interactive Syllabus Ready</div>
+                <div class="tracker-text">
+                  <strong>${escapeHtml(p.title)}</strong>
+                  <span>${booksCount} Interactive 3D Book(s) • ${mcqsCount} Spread-Aligned MCQs &amp; Deep-Dive Lab</span>
+                </div>
+              </div>
+              <a href="/study?pack=${encodeURIComponent(p.packId)}" class="btn-activate-tracking" style="text-decoration: none; background: #0284c7;">
+                <span>Open Books &amp; QnA →</span>
+              </a>
+            </div>
+          `;
+        } else {
+          studyBannerEl.innerHTML = `
+            <div class="job-tracker-modal-card" style="background: rgba(15,23,42,0.03); border-color: rgba(148,163,184,0.35);">
+              <div class="tracker-info">
+                <div class="tracker-badge" style="background: rgba(100,116,139,0.15); color: #334155;">📚 Syllabus Books &amp; QnA</div>
+                <div class="tracker-text">
+                  <strong>Generate Syllabus-Aligned Books &amp; MCQs for this Vacancy</strong>
+                  <span>Uses Antigravity Engine now (or Gemini/OpenAI API key when configured) to build a 3D textbook &amp; QnA pack.</span>
+                </div>
+              </div>
+              <button type="button" class="btn-activate-tracking" id="btn-generate-study-pack" style="background: #0f172a;">
+                <span>Generate / Request Pack</span>
+              </button>
+            </div>
+          `;
+          document.getElementById('btn-generate-study-pack')?.addEventListener('click', async () => {
+            const btn = document.getElementById('btn-generate-study-pack');
+            if (btn) { btn.disabled = true; btn.textContent = 'Processing...'; }
+            try {
+              const syllabusLines = (item.details?.sections || [])
+                .filter(s => s.type === 'examPattern' || s.type === 'eligibility')
+                .flatMap(s => s.items || []).join('\n');
+              const genRes = await requestStudyPackGeneration({
+                jobId: item.id || '',
+                title: item.title || '',
+                sector: item.sector || '',
+                qualification: item.qualification || '',
+                syllabusText: syllabusLines
+              });
+              if (genRes?.data?.status === 'generated' && genRes?.data?.pack) {
+                showToast('Study Pack generated! Opening 3D Reader...', 'success');
+                window.location.href = `/study?pack=${encodeURIComponent(genRes.data.pack.packId)}`;
+              } else {
+                showToast(genRes?.data?.message || 'Queued for Antigravity generation!', 'success');
+                if (btn) btn.textContent = 'Queued ✓';
+              }
+            } catch (err) {
+              showToast(`Could not queue pack: ${err.message}`, 'error');
+              if (btn) { btn.disabled = false; btn.textContent = 'Retry'; }
+            }
+          });
+        }
+      })
+      .catch(() => {
+        studyBannerEl.innerHTML = '';
+      });
   }
 
   // Overview keeps source metadata visible alongside the full notification.

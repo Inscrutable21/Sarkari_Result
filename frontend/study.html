@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sarkari Hith Study Hub — Interactive Vacancy Textbooks &amp; MCQ Lab</title>
+  <link rel="icon" type="image/webp" href="/assets/images/sarkari_hith_logo.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/study.css?v=1.0">
+</head>
+<body class="theme-parchment">
+  <!-- Loading Overlay -->
+  <div id="studyLoadingOverlay" class="study-loading-overlay">
+    <div class="study-spinner"></div>
+    <div id="studyLoadingText" style="font-weight: 600; font-size: 0.95rem;">Loading Interactive Textbook &amp; MCQ Engine...</div>
+  </div>
+
+  <!-- Top App Navigation Bar -->
+  <header class="app-header">
+    <div class="header-left">
+      <a href="/" class="btn-portal-back" title="Back to Sarkari Hith Jobs Portal">← Portal</a>
+      <button id="vacancyHubBtn" class="btn-vacancy-hub" title="Switch Vacancy / Exam Study Pack (Alt+V)">
+        <span>🎓</span>
+        <span id="activePackShortLabel">Vacancies</span>
+      </button>
+
+      <button id="tocToggleBtn" class="btn-icon" title="Table of Contents (Alt+T)" aria-label="Table of Contents">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        <span>Chapters</span>
+      </button>
+
+      <!-- Dynamic Segmented Book Switcher -->
+      <div class="book-switcher" id="bookSwitcher" role="tablist" aria-label="Select Textbook">
+        <!-- Populated dynamically by study.js -->
+      </div>
+    </div>
+
+    <!-- Search input (Universal Cross-Book Search) -->
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input type="text" id="searchInput" placeholder="Search syllabus topics, concepts, sections across books..." autocomplete="off">
+      <button id="clearSearchBtn" class="btn-clear hidden" title="Clear search">&times;</button>
+      <div id="searchResultsDropdown" class="search-dropdown hidden"></div>
+    </div>
+
+    <!-- Action Tools -->
+    <div class="header-right">
+      <button id="testSpreadBtn" class="btn-tool btn-test-spread" title="Practice Questions for this Spread">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline><path d="M9 11l3 3L22 4"></path></svg>
+        <span id="testSpreadBtnLabel">🎯 Q1–Q10</span>
+      </button>
+
+      <button id="mcqModalBtn" class="btn-tool btn-mcq" title="MCQ Practice & Examination Engine (Alt+Q)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+        <span id="mcqTotalLabel">MCQs</span>
+      </button>
+
+      <button id="libraryModalBtn" class="btn-tool btn-library" title="Open Library Bookshelf (Alt+B)" aria-label="Bookshelf">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          <line x1="9" y1="7" x2="15" y2="7"></line>
+          <line x1="9" y1="11" x2="15" y2="11"></line>
+        </svg>
+        <span>Bookshelf</span>
+      </button>
+
+      <button id="deepDiveToggleBtn" class="btn-tool btn-deepdive" title="In-Depth Concept Analysis & Scenarios">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        <span class="deepdive-label-long">Deep-Dive</span>
+        <span class="deepdive-label-short">Lab</span>
+      </button>
+
+      <button id="audioNarrationBtn" class="btn-tool btn-audio" title="Read Aloud (Text-to-Speech)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+        <span id="audioStatusText">Listen</span>
+      </button>
+
+      <button id="viewModeToggleBtn" class="btn-tool" title="Toggle 1-Page / 2-Page View">1-Page</button>
+
+      <div class="font-controls">
+        <button id="fontSizeDecBtn" class="btn-tool" title="Decrease font size">A-</button>
+        <button id="fontSizeIncBtn" class="btn-tool" title="Increase font size">A+</button>
+      </div>
+
+      <div class="theme-controls">
+        <button id="themeToggleBtn" class="btn-tool" title="Change Theme (Paper / White / Dark)">Theme</button>
+      </div>
+
+      <button id="fullscreenBtn" class="btn-icon" title="Toggle Fullscreen">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Digital Reading Stage -->
+  <main class="reading-stage">
+    <div class="book-wrapper">
+      <div class="book-hardcover-shadow"></div>
+      <div class="book upright" id="textbook">
+        <div class="gap"></div>
+        <div class="page-stack left-stack">
+          <div class="page page-active left-page" id="leftPage"></div>
+        </div>
+        <div class="page-stack right-stack">
+          <div class="page page-active right-page" id="rightPage"></div>
+        </div>
+        <div class="turning-leaf" id="turningLeaf">
+          <div class="leaf-front" id="leafFront"></div>
+          <div class="leaf-back" id="leafBack"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Reading Controller Bar -->
+  <footer class="reading-controls">
+    <div class="controls-container">
+      <button id="firstPageBtn" class="btn-nav" title="First Page (Home)">⇤ First</button>
+      <button id="prevBtn" class="btn-nav btn-primary" title="Previous Page (Left Arrow)">← Prev</button>
+
+      <div class="page-scrubber">
+        <input type="range" id="pageRange" min="0" max="19" value="0" step="1">
+        <span id="pageIndicator" class="page-indicator">Spread 1 of 20 (Pages 1–2)</span>
+      </div>
+
+      <button id="nextBtn" class="btn-nav btn-primary" title="Next Page (Right Arrow)">Next →</button>
+      <button id="lastPageBtn" class="btn-nav" title="Last Page (End)">Last ⇥</button>
+      <button id="bottomAudioBtn" class="btn-nav" title="Read Aloud Page">Audio: Play</button>
+      <button id="autoFlipBtn" class="btn-nav" title="Toggle Auto Page Turn">Auto-Turn: OFF</button>
+    </div>
+    <div class="keyboard-hints">
+      <span>Keys: <b>←</b> Prev | <b>→</b> Next | <b>Alt+1..5</b> Switch Book | <b>Alt+B</b> Bookshelf | <b>Alt+V</b> Vacancies | <b>Alt+T</b> Chapters | <b>Alt+Q</b> MCQs</span>
+    </div>
+  </footer>
+
+  <!-- Slide-out Table of Contents Drawer -->
+  <aside id="tocDrawer" class="toc-drawer hidden">
+    <div class="toc-header">
+      <h3>Syllabus Roadmap</h3>
+      <button id="closeTocBtn" class="btn-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="toc-subtitle" id="tocSubtitle">Syllabus Theory Guide</div>
+    <div style="padding: 8px 12px 2px;">
+      <button id="tocDeepDiveBtn" class="btn-tool btn-deepdive" style="width: 100%; justify-content: center; font-weight: 700; padding: 7px 10px; font-size: 0.8rem;">
+        Open Interactive Lab &amp; Case Studies
+      </button>
+    </div>
+    <ul class="toc-list" id="tocList"></ul>
+  </aside>
+
+  <!-- Deep Dive Lab Drawer -->
+  <aside id="deepDiveDrawer" class="deepdive-drawer hidden">
+    <div class="deepdive-header">
+      <div>
+        <h3 id="deepDiveTitle">Interactive Concept &amp; Case Studies Lab</h3>
+        <p class="deepdive-subtitle" id="deepDiveSubtitle">Deep Syllabus Dissection, Exam Traps &amp; Worked Examples</p>
+      </div>
+      <button id="closeDeepDiveBtn" class="btn-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="deepdive-nav" id="deepDiveTabs"></div>
+    <div class="deepdive-body" id="deepDiveBody"></div>
+  </aside>
+
+  <!-- Dynamic Bookshelf Modal -->
+  <div id="bookshelfModal" class="bookshelf-modal hidden" role="dialog" aria-modal="true" aria-labelledby="shelfModalTitle">
+    <div class="bookshelf-card">
+      <div class="bookshelf-header">
+        <div>
+          <div class="bookshelf-badge" id="bookshelfPackBadge">Sarkari Hith Study Library</div>
+          <h2 id="shelfModalTitle">Select Textbook to Read</h2>
+          <p class="bookshelf-subtitle" id="bookshelfPackSubtitle">Choose a syllabus book from this vacancy study pack</p>
+        </div>
+        <button id="closeBookshelfBtn" class="btn-close" aria-label="Close Bookshelf">&times;</button>
+      </div>
+      <div class="bookshelf-grid" id="bookshelfGrid">
+        <!-- Populated dynamically by study.js -->
+      </div>
+      <div class="bookshelf-footer">
+        <span>💡 Tip: Switch books anytime using the top <b>Book Switcher</b>, <b>Alt+1..5</b>, or <b>Alt+V</b> to switch to another Vacancy Exam!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vacancy Study Hub Modal -->
+  <div id="vacancyHubModal" class="bookshelf-modal hidden" role="dialog" aria-modal="true" aria-labelledby="vacancyHubTitle">
+    <div class="bookshelf-card">
+      <div class="bookshelf-header">
+        <div>
+          <div class="bookshelf-badge">Sarkari Hith • Multi-Vacancy Study Hub</div>
+          <h2 id="vacancyHubTitle">Select Vacancy Syllabus &amp; Books</h2>
+          <p class="bookshelf-subtitle">Every exam has its own syllabus-aligned interactive books, deep-dive labs &amp; MCQ engine.</p>
+        </div>
+        <button id="closeVacancyHubBtn" class="btn-close" aria-label="Close Vacancy Hub">&times;</button>
+      </div>
+
+      <input type="text" id="vacancyHubSearch" class="vacancy-hub-search" placeholder="Search exams (e.g. DSSSB, RRB NTPC, UPPSC, SSC)...">
+      <div id="vacancyHubGrid" class="vacancy-hub-grid">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="bookshelf-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <span id="generatorModeBadge">⚡ Powered by Antigravity Syllabus Engine (API-Key Ready)</span>
+        <a href="/" style="color: #b91c1c; font-weight: 700; text-decoration: none;">Browse All Vacancies on Portal →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MCQ Practice & Examination Modal -->
+  <div id="mcqModal" class="mcq-modal hidden" role="dialog" aria-modal="true" aria-labelledby="mcqModalTitle">
+    <div class="mcq-container">
+      <div class="mcq-header">
+        <div class="mcq-header-left">
+          <div class="mcq-badge" id="mcqExamBadge">Examination Series</div>
+          <h2 id="mcqModalTitle">Practice &amp; Examination MCQs</h2>
+          <p class="mcq-subtitle" id="mcqModalSubtitle">High-Yield Syllabus Questions • Instant Explanations &amp; Performance Tracking</p>
+        </div>
+        <div class="mcq-header-right">
+          <button id="closeMcqBtn" class="btn-close" aria-label="Close Quiz">&times;</button>
+        </div>
+      </div>
+
+      <div class="mcq-book-tabs" id="mcqBookTabs">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="mcq-toolbar">
+        <div class="mcq-toolbar-left">
+          <span id="mcqQuestionCounter" class="mcq-counter">Question 1</span>
+          <div class="mcq-score-badge">Score: <span id="mcqScoreCorrect">0</span>/<span id="mcqScoreAttempted">0</span> (<span id="mcqScorePercent">0%</span>)</div>
+        </div>
+        <div class="mcq-toolbar-right">
+          <div class="mcq-mode-toggle">
+            <button id="mcqModePracticeBtn" class="btn-mode active" title="Instant answers & explanations">Practice Mode</button>
+            <button id="mcqModeTestBtn" class="btn-mode" title="Timed test with score report">Test Mode</button>
+          </div>
+          <div class="mcq-font-controls" title="Scale MCQ Reading Font Size">
+            <button id="mcqFontDecBtn" class="btn-tool btn-font" title="Smaller font size">A-</button>
+            <span id="mcqFontSizeLabel" class="mcq-font-size-label">100%</span>
+            <button id="mcqFontIncBtn" class="btn-tool btn-font" title="Larger font size">A+</button>
+          </div>
+          <div class="mcq-spread-filter-box">
+            <label for="mcqSpreadFilterSelect">Topic/Spread:</label>
+            <select id="mcqSpreadFilterSelect" class="mcq-spread-select" title="Filter questions by Spread / Topic"></select>
+          </div>
+          <div class="mcq-jump-box">
+            <label for="mcqJumpSelect">Jump:</label>
+            <select id="mcqJumpSelect"></select>
+          </div>
+          <div class="mcq-search-box">
+            <input type="text" id="mcqSearchInput" placeholder="Filter questions...">
+          </div>
+          <button id="mcqResetBtn" class="btn-tool" title="Reset progress for this book">Reset</button>
+        </div>
+      </div>
+
+      <div class="mcq-progress-bar">
+        <div id="mcqProgressFill" class="mcq-progress-fill" style="width: 1%;"></div>
+      </div>
+
+      <div class="mcq-body" id="mcqBody">
+        <div class="mcq-card">
+          <div class="mcq-q-box">
+            <div class="mcq-q-meta">
+              <span id="mcqQNumber" class="q-number-pill">Question 1</span>
+              <span id="mcqBookPill" class="mcq-book-pill">Book 1</span>
+              <span id="mcqSpreadSourceBadge" class="mcq-spread-source-badge" title="Source spread in notes">📍 Spread 1</span>
+              <button id="mcqViewInNotesBtn" class="btn-notes-jump" title="Jump to this topic in the reading notes">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                <span>📖 View in Notes</span>
+              </button>
+            </div>
+            <div id="mcqQText" class="q-text">Loading question...</div>
+          </div>
+
+          <div class="mcq-options-header">
+            <span class="options-title">Select the correct option:</span>
+            <span class="mcq-key-hint">Keyboard shortcut: Press <b>1</b>, <b>2</b>, <b>3</b>, or <b>4</b></span>
+          </div>
+
+          <div class="mcq-options" id="mcqOptionsContainer"></div>
+
+          <div id="mcqExplanationBox" class="mcq-explanation hidden">
+            <div class="explanation-title">
+              <span id="mcqVerdictBadge" class="verdict-pill">Correct</span>
+              <span class="explanation-heading">💡 Detailed Concept &amp; Examination Notes</span>
+            </div>
+            <div id="mcqExplanationText" class="explanation-text"></div>
+            <div class="mcq-notes-link-box">
+              <button id="mcqExplanationNotesBtn" class="mcq-notes-link-btn" title="Jump to notes for this question">
+                📖 Open Full Notes in <span id="mcqExplSpreadNum">Spread 1</span> (Pages <span id="mcqExplPageRange">1–2</span>) &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mcq-footer">
+        <div class="mcq-footer-left">
+          <button id="mcqPrevBtn" class="btn-nav">&larr; Previous</button>
+          <button id="mcqNextBtn" class="btn-nav">Next &rarr;</button>
+          <button id="mcqRandomBtn" class="btn-tool">🎲 Random</button>
+        </div>
+        <div class="mcq-footer-right">
+          <span class="mcq-shortcut-hint">Shortcuts: <b>1-4</b> (Select option) • <b>&larr; / &rarr;</b> (Navigate) • <b>Alt+Q</b> (Toggle) • <b>Esc</b> (Close)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Overlay -->
+  <div id="toastNotification" class="toast-notification hidden"></div>
+  <div id="drawerOverlay" class="drawer-overlay hidden"></div>
+
+  <script src="/js/study.js?v=1.0"></script>
+</body>
+</html>

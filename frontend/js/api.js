@@ -492,3 +492,33 @@ export async function sendAdminTestNotification(token, payload) {
 }
 
 
+
+export async function matchStudyPackForJob({ id = '', title = '', sector = '' } = {}) {
+  const params = new URLSearchParams({ jobId: id, title, sector });
+  const response = await fetchWithFallback(`/study/match?${params.toString()}`);
+  return response.json();
+}
+
+export async function requestStudyPackGeneration(payload) {
+  const response = await fetchWithFallback('/study/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  return response.json();
+}
+
+export async function matchStudyPackForJob({ id = '', title = '', sector = '' } = {}) {
+  const params = new URLSearchParams({ jobId: id, title, sector });
+  const response = await fetchWithFallback(`/study/match?${params.toString()}`);
+  return response.json();
+}
+
+export async function requestStudyPackGeneration(payload) {
+  const response = await fetchWithFallback('/study/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  return response.json();
+}

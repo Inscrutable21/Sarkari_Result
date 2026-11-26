@@ -1,0 +1,54 @@
+{
+  "packId": "rrb-ntpc-graduate",
+  "title": "Railway RRB NTPC (CEN 06/2026) — 3-Book Textbook & MCQ Lab",
+  "examCode": "RRB NTPC",
+  "subtitle": "General Awareness & Railways • Quantitative Aptitude • General Intelligence & Reasoning",
+  "sector": "Railway (RRB)",
+  "matchKeywords": [
+    "rrb",
+    "ntpc",
+    "railway",
+    "station master",
+    "rrb ntpc"
+  ],
+  "linkedJobIds": [
+    "rrb-ntpc-graduate-cen-06-2026",
+    "railway-rrb-ntpc-ug-level-07-2026",
+    "rrb-station-master-08-26"
+  ],
+  "syllabusSummary": [
+    "Book 1: General Awareness, Indian Polity, Science & Railway GK",
+    "Book 2: Quantitative Aptitude — Number System, Ratio, Time & Work, Trigonometry",
+    "Book 3: General Intelligence & Reasoning — Syllogism, Coding, Series & Puzzles"
+  ],
+  "booksMeta": [
+    {
+      "id": "book1",
+      "title": "Book 1: General Awareness & Polity",
+      "shortTitle": "General Awareness",
+      "fullTitle": "RRB NTPC GENERAL AWARENESS, POLITY & RAILWAY GK",
+      "badge": "RRB NTPC — Book 1",
+      "category": "CBT-1 & CBT-2 (40/50 Marks)",
+      "description": "High-yield coverage of Indian Polity, Modern History, General Science, Economy, and Indian Railways milestones.",
+      "stats": "4 Spreads • 8 Pages • 16 MCQs Aligned",
+      "coverClass": "book1-theme",
+      "spreadsCount": 4,
+      "mcqsCount": 16
+    },
+    {
+      "id": "book2",
+      "title": "Book 2: Quantitative Aptitude",
+      "shortTitle": "Mathematics",
+      "fullTitle": "RRB NTPC QUANTITATIVE APTITUDE & SPEED MATH",
+      "badge": "RRB NTPC — Book 2",
+      "category": "CBT-1 & CBT-2 (30/35 Marks)",
+      "description": "Number System, Percentage, Profit & Loss, Time & Work, Mensuration & Trigonometry with shortcut formulas.",
+      "stats": "2 Spreads • 4 Pages • 8 MCQs Aligned",
+      "coverClass": "book2-theme",
+      "spreadsCount": 2,
+      "mcqsCount": 8
+    }
+  ],
+  "generatedBy": "antigravity",
+  "updatedAt": "2026-11-26T19:44:17.595Z"
+}
