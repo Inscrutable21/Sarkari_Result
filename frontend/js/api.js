@@ -36,7 +36,7 @@ async function fetchWithFallback(endpoint, options = {}) {
 
   // Probe candidates sequentially
   let lastError = null;
-  const timeoutMs = options.timeout || (endpoint.includes('/scrape') ? 120000 : 5000);
+  const timeoutMs = options.timeout || (endpoint.includes('/scrape') ? 120000 : (endpoint.includes('/auth/') ? 15000 : 8000));
 
   for (const candidate of API_BASE_CANDIDATES) {
     try {
