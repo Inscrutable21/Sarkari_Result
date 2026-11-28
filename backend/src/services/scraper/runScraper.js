@@ -259,10 +259,10 @@ async function run(options = {}) {
               scraperState.log(`SarkariResult homepage notice: ${err.message}`, 'warn');
               return { trending: [], results: [], admitCards: [], latestJobs: [], answerKeys: [], syllabus: [], admissions: [], certificates: [], important: [] };
             }),
-            scrapeCategoryArchive('https://www.sarkariresult.com/latestjob/', 'latestJobs', 120).catch(() => []),
-            scrapeCategoryArchive('https://www.sarkariresult.com/result/', 'results', 100).catch(() => []),
-            scrapeCategoryArchive('https://www.sarkariresult.com/admitcard/', 'admitCards', 100).catch(() => []),
-            scrapeCategoryArchive('https://www.sarkariresult.com/upsc/', 'latestJobs', 50).catch(() => [])
+            scrapeCategoryArchive('https://www.sarkariresult.com/latestjob/', 'latestJobs', 300).catch(() => []),
+            scrapeCategoryArchive('https://www.sarkariresult.com/result/', 'results', 200).catch(() => []),
+            scrapeCategoryArchive('https://www.sarkariresult.com/admitcard/', 'admitCards', 200).catch(() => []),
+            scrapeCategoryArchive('https://www.sarkariresult.com/upsc/', 'latestJobs', 100).catch(() => [])
           ]);
 
           // Separate UPSC archive items into appropriate categories

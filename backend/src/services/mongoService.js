@@ -65,6 +65,7 @@ async function getMongoClient() {
   if (!cachedPromise) {
     const uri = process.env.MONGODB_URI;
     const client = new MongoClient(uri, {
+      family: 4,
       maxPoolSize: 10,
       minPoolSize: 1,
       maxIdleTimeMS: 30000,

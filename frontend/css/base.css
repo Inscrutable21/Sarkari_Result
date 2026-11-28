@@ -156,7 +156,7 @@ ol {
 
 .ticker-content {
   display: inline-block;
-  animation: ticker 38s linear infinite;
+  animation: ticker 110s linear infinite;
 }
 
 .ticker-wrapper:hover .ticker-content {
