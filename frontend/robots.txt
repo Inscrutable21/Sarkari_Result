@@ -29,4 +29,4 @@ Disallow: /admin
 Disallow: /admin.html
 
 # XML Sitemap
-Sitemap: https://sarkari-result-wheat.vercel.app/sitemap.xml
+Sitemap: https://sarkarijobs.synexera.in/sitemap.xml
