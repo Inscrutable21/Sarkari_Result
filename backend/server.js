@@ -1015,11 +1015,19 @@ const server = createServer(async (request, response) => {
     }
 
     try {
-      console.log("[Vercel Cron] Automated multi-platform scraping job running via Vercel Cron...");
+      const fastMode = url.searchParams.get("fast") === "1" || url.searchParams.get("fast") === "true";
+      const platformsParam = url.searchParams.get("platforms");
+      const platforms = platformsParam
+        ? platformsParam.split(",").map(s => s.trim()).filter(Boolean)
+        : (fastMode ? ["sarkariResult", "sarkariRadar"] : ["sarkariResult", "sarkariRadar", "contextDev"]);
+      const enrichPriority = fastMode ? false : url.searchParams.get("enrich") !== "false";
+
+      console.log(`[Vercel Cron] Automated scraping job running (platforms=${platforms.join(",")}, enrich=${enrichPriority})...`);
       const { runScraperPipeline } = require("./src/services/scraper/runScraper");
       const summary = await runScraperPipeline({
-        platforms: ['sarkariResult', 'sarkariRadar', 'contextDev'],
-        contextDevMode: 'quick'
+        platforms,
+        contextDevMode: "quick",
+        enrichPriority
       });
       response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
       response.end(JSON.stringify({
