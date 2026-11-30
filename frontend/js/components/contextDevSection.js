@@ -76,12 +76,14 @@ export function renderContextDevSection(container, portalData, activeTab = 'all'
 
   const allJobs = portalData.latestJobs || [];
   const allTrending = portalData.trending || [];
-  const nowCutoff = Date.now() - 86400000;
+  const todayMidnight = new Date(new Date().setHours(0, 0, 0, 0)).getTime();
   const mergedPool = [...allJobs, ...allTrending].filter(j => {
     if (!j || j.isExpired || j.isActive === false) return false;
     if (j.lastDate) {
-      const t = new Date(`${j.lastDate}T23:59:59`).getTime();
-      if (!isNaN(t) && t < nowCutoff) return false;
+      const deadlineTime = new Date(j.lastDate).getTime();
+      if (!isNaN(deadlineTime) && Math.round((deadlineTime - todayMidnight) / 86400000) < 0) {
+        return false;
+      }
     }
     return true;
   });
