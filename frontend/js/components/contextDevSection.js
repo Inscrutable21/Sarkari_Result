@@ -76,7 +76,15 @@ export function renderContextDevSection(container, portalData, activeTab = 'all'
 
   const allJobs = portalData.latestJobs || [];
   const allTrending = portalData.trending || [];
-  const mergedPool = [...allJobs, ...allTrending];
+  const nowCutoff = Date.now() - 86400000;
+  const mergedPool = [...allJobs, ...allTrending].filter(j => {
+    if (!j || j.isExpired || j.isActive === false) return false;
+    if (j.lastDate) {
+      const t = new Date(`${j.lastDate}T23:59:59`).getTime();
+      if (!isNaN(t) && t < nowCutoff) return false;
+    }
+    return true;
+  });
 
   // 1. Gather all Context.dev extracted openings
   let contextItems = mergedPool.filter(j =>

@@ -103,6 +103,14 @@ function parseAndNormalizeDate(dateStr) {
   }
 
   const str = String(dateStr).trim();
+  const lower = str.toLowerCase();
+  if (/\b(expired|closed|ended|over|cancelled|withdrawn)\b/.test(lower)) {
+    return { isoDate: null, formattedDate: str, isExpired: true };
+  }
+  const yearOnly = str.match(/\b(20\d{2})\b/);
+  if (yearOnly && parseInt(yearOnly[1], 10) < new Date().getFullYear()) {
+    return { isoDate: null, formattedDate: str, isExpired: true };
+  }
 
   // Pattern: YYYY-MM-DD
   let match = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
@@ -293,6 +301,16 @@ function normalizeContextItem(raw, defaults = {}) {
     return null; // Expired, skip
   }
 
+  // Drop items whose title/shortInfo explicitly indicates closed/expired or a past year when no future date is given
+  const textCorpus = `${title} ${raw.shortInfo || ''}`;
+  if (/\b(expired|closed|last date passed|applications? closed)\b/i.test(textCorpus)) {
+    return null;
+  }
+  const pastYearMatch = textCorpus.match(/\b(20\d{2})\b/);
+  if (!dateInfo.isoDate && pastYearMatch && parseInt(pastYearMatch[1], 10) < new Date().getFullYear()) {
+    return null;
+  }
+
   // Target Audience classification (Student / Scholar vs Professional / Experienced)
   const targetAudience = detectAudience(raw.targetAudience || defaults.audience, title, organization, raw.qualification, raw.shortInfo);
   const audienceBadge = targetAudience === 'student'
@@ -451,7 +469,7 @@ async function scrapeContextDevOpenings({ maxItems = 200, filterAudience = 'all'
         }
 
         const normalized = normalizeContextItem(raw, { category, audience, opportunityType });
-        if (!normalized) continue;
+        if (!normalized || !normalized.lastDate) continue;
 
         // Filter by audience if requested
         if (filterAudience !== 'all' && normalized.targetAudience !== 'both' && normalized.targetAudience !== filterAudience) {
