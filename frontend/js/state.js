@@ -28,6 +28,7 @@ export const state = {
     qualification: 'all',
     degreeStream: localStorage.getItem('sr_degreeStream') || 'all',
     degreeScope: 'all', // 'all' (Field + General) | 'field' (Direct Field Only) | 'general' (General Degree Only)
+    fee: 'all', // 'all' | 'free' | 'under_500' | 'over_500'
     activeOnly: true
   },
   activeMobileTab: 'latestJobs', // 'latestJobs' | 'admitCards' | 'results'
@@ -77,6 +78,7 @@ export function resetFilters() {
     qualification: 'all',
     degreeStream: 'all',
     degreeScope: 'all',
+    fee: 'all',
     activeOnly: true
   };
   notify();
@@ -92,12 +94,49 @@ export function setSelectedItem(item) {
   notify();
 }
 
+export function getItemFeeAmount(item) {
+  if (typeof item?.feeAmount === 'number' && !Number.isNaN(item.feeAmount)) {
+    return item.feeAmount;
+  }
+  const feeObj = item?.details?.applicationFee;
+  if (!feeObj || typeof feeObj !== 'object') return null;
+
+  let generalFee = null;
+  let maxFee = null;
+  let sawExplicitFree = false;
+
+  for (const [rawKey, rawVal] of Object.entries(feeObj)) {
+    const key = String(rawKey || '').toLowerCase();
+    const val = String(rawVal || '').toLowerCase();
+    if (key.includes('pay the exam') || key.includes('payment mode') || key.includes('candidates can pay') || key.includes('last date')) {
+      continue;
+    }
+    const combined = `${key} ${val}`;
+    if (/\b(no\s*fee|free|nil|exempted|zero)\b/.test(combined) || /^\s*0\s*\/?-?\s*$/.test(val)) {
+      sawExplicitFree = true;
+      if (/\b(general|ur|unreserved|all\s*candidates|other)\b/.test(key)) generalFee = 0;
+      continue;
+    }
+    const nums = [...val.matchAll(/(?:₹|rs\.?|inr)?\s*(\d{1,5})(?:\s*\/-)?/gi)]
+      .map(m => parseInt(m[1], 10))
+      .filter(n => !Number.isNaN(n) && !(n >= 2020 && n <= 2035));
+    if (nums.length > 0) {
+      const top = Math.max(...nums);
+      if (maxFee === null || top > maxFee) maxFee = top;
+      if (/\b(general|ur|unreserved|all\s*candidates|obc|ews)\b/.test(key)) {
+        if (generalFee === null || top > generalFee) generalFee = top;
+      }
+    }
+  }
+  return generalFee !== null ? generalFee : (maxFee !== null ? maxFee : (sawExplicitFree ? 0 : null));
+}
+
 /**
  * Filter an array of items against the current active filter criteria
  */
 export function filterItems(items) {
   if (!Array.isArray(items)) return [];
-  const { searchQuery, sector, state: targetState, qualification, degreeStream, degreeScope, activeOnly } = state.filters;
+  const { searchQuery, sector, state: targetState, qualification, degreeStream, degreeScope, fee, activeOnly } = state.filters;
   const todayStr = new Date().toISOString().split('T')[0];
 
   return items.filter(item => {
@@ -146,6 +185,15 @@ export function filterItems(items) {
     // 4. Qualification Filter
     if (qualification !== 'all') {
       if (item.qualification !== qualification) return false;
+    }
+
+    // 4b. Exam Fee Filter
+    if (fee && fee !== 'all') {
+      const feeVal = getItemFeeAmount(item);
+      if (feeVal === null) return false;
+      if (fee === 'free' && feeVal !== 0) return false;
+      if (fee === 'under_500' && feeVal > 500) return false;
+      if (fee === 'over_500' && feeVal <= 500) return false;
     }
 
     // 5. Keyword Search

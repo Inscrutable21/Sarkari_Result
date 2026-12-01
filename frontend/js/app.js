@@ -584,6 +584,13 @@ function setupEventListeners() {
     setFilters({ qualification: e.target.value });
   });
 
+  const feeSelect = document.getElementById('filter-fee');
+  feeSelect?.addEventListener('change', (e) => {
+    setFilters({ fee: e.target.value });
+    const selectedText = e.target.options[e.target.selectedIndex]?.text;
+    showToast(e.target.value === 'all' ? 'Showing all exam fees' : `Fee filter: ${selectedText}`, 'info');
+  });
+
   // 4. Active Jobs Only Toggle
   const activeOnlyCheckbox = document.getElementById('filter-active-only');
   activeOnlyCheckbox?.addEventListener('change', (e) => {
@@ -598,6 +605,7 @@ function setupEventListeners() {
     if (disciplineSelect) disciplineSelect.value = 'all';
     if (stateSelect) stateSelect.value = 'all';
     if (qualSelect) qualSelect.value = 'all';
+    if (feeSelect) feeSelect.value = 'all';
     if (activeOnlyCheckbox) activeOnlyCheckbox.checked = true;
     const mobileActiveOnly = document.getElementById('mobile-filter-active-only');
     if (mobileActiveOnly) mobileActiveOnly.checked = true;

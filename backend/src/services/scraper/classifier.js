@@ -687,7 +687,72 @@ function categorizeItem(item, defaultSection = '') {
     generalDisciplines: eligibility.generalDisciplines,
     eligibleDisciplinesMeta: eligibility.eligibleDisciplinesMeta,
     ineligibleWarnings: eligibility.ineligibleWarnings,
+    ...extractExamFee(item),
     tags: Array.from(tags).filter(Boolean)
+  };
+}
+
+/**
+ * Extracts primary (General / UR / All Candidates) exam fee amount from details.applicationFee
+ */
+function extractExamFee(item) {
+  if (typeof item.feeAmount === 'number' && !Number.isNaN(item.feeAmount)) {
+    const amt = item.feeAmount;
+    return {
+      feeAmount: amt,
+      feeCategory: amt === 0 ? 'free' : (amt <= 500 ? 'under_500' : 'over_500')
+    };
+  }
+  const feeObj = item.details?.applicationFee;
+  if (!feeObj || typeof feeObj !== 'object') {
+    return { feeAmount: null, feeCategory: 'unknown' };
+  }
+
+  let generalFee = null;
+  let maxFee = null;
+  let sawExplicitFree = false;
+
+  for (const [rawKey, rawVal] of Object.entries(feeObj)) {
+    const key = String(rawKey || '').toLowerCase();
+    const val = String(rawVal || '').toLowerCase();
+    // Skip non-fee instruction/date lines
+    if (
+      key.includes('pay the exam') ||
+      key.includes('payment mode') ||
+      key.includes('candidates can pay') ||
+      key.includes('last date')
+    ) {
+      continue;
+    }
+
+    const combined = `${key} ${val}`;
+    if (/\b(no\s*fee|free|nil|exempted|zero)\b/.test(combined) || /^\s*0\s*\/?-?\s*$/.test(val)) {
+      sawExplicitFree = true;
+      if (/\b(general|ur|unreserved|all\s*candidates|other)\b/.test(key)) {
+        generalFee = 0;
+      }
+      continue;
+    }
+
+    // Match rupee amounts like 750/-, Rs. 500, ₹100, 1000 (avoid 4-digit years like 2026/2027)
+    const nums = [...val.matchAll(/(?:₹|rs\.?|inr)?\s*(\d{1,5})(?:\s*\/-)?/gi)]
+      .map(m => parseInt(m[1], 10))
+      .filter(n => !Number.isNaN(n) && !(n >= 2020 && n <= 2035));
+
+    if (nums.length > 0) {
+      const top = Math.max(...nums);
+      if (maxFee === null || top > maxFee) maxFee = top;
+      if (/\b(general|ur|unreserved|all\s*candidates|obc|ews)\b/.test(key)) {
+        if (generalFee === null || top > generalFee) generalFee = top;
+      }
+    }
+  }
+
+  const resolved = generalFee !== null ? generalFee : (maxFee !== null ? maxFee : (sawExplicitFree ? 0 : null));
+  if (resolved === null) return { feeAmount: null, feeCategory: 'unknown' };
+  return {
+    feeAmount: resolved,
+    feeCategory: resolved === 0 ? 'free' : (resolved <= 500 ? 'under_500' : 'over_500')
   };
 }
 
