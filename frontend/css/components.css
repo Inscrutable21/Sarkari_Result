@@ -4068,3 +4068,53 @@ ol.modal-detail-points { list-style: decimal; }
 
 
 
+
+
+/* Context.dev Section Pagination Bar */
+.ctx-pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.25);
+}
+.ctx-page-info {
+  font-size: 0.85rem;
+  color: var(--text-muted, #64748b);
+  font-weight: 500;
+}
+.ctx-page-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.ctx-page-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 0.7rem;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: var(--bg-surface, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.ctx-page-btn:hover:not(:disabled) {
+  border-color: #0284c7;
+  color: #0284c7;
+}
+.ctx-page-btn.is-active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+.ctx-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

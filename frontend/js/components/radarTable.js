@@ -4,6 +4,12 @@
  */
 
 import { escapeHtml, safeLink } from './utils.js';
+import { fetchRadarJobs } from '../api.js';
+
+const RADAR_PAGE_SIZE = 10;
+let currentRadarPage = 1;
+let lastRadarFilterKey = '';
+let radarRequestSeq = 0;
 
 /**
  * Renders the dedicated Opportunities Table
@@ -15,20 +21,42 @@ import { escapeHtml, safeLink } from './utils.js';
 export function renderRadarTable(container, portalData, activeTab = 'all', searchQuery = '') {
   if (!container) return;
 
-  // Extract all radar items from latestJobs and admissions
+  const filterKey = `${activeTab}|${String(searchQuery || '').trim().toLowerCase()}`;
+  if (filterKey !== lastRadarFilterKey) {
+    currentRadarPage = 1;
+    lastRadarFilterKey = filterKey;
+  }
+
+  // Extract all radar items from latestJobs and admissions (excluding closed/expired)
+  const todayMidnight = new Date(new Date().setHours(0, 0, 0, 0)).getTime();
+  const isItemActive = (item) => {
+    if (!item || item.isExpired || item.isActive === false) return false;
+    if (item.lastDate) {
+      const deadlineTime = new Date(item.lastDate).getTime();
+      if (!isNaN(deadlineTime) && Math.round((deadlineTime - todayMidnight) / 86400000) < 0) {
+        return false;
+      }
+    }
+    return true;
+  };
+
   const allLatest = portalData.latestJobs || [];
   const allAdmissions = portalData.admissions || [];
 
-  const radarJobs = allLatest.filter(j => 
-    j.source === 'Sarkari Radar' || 
-    (j.id && String(j.id).startsWith('sr-')) || 
-    Boolean(j.radarCategory)
+  const radarJobs = allLatest.filter(j =>
+    isItemActive(j) && (
+      j.source === 'Sarkari Radar' ||
+      (j.id && String(j.id).startsWith('sr-')) ||
+      Boolean(j.radarCategory)
+    )
   );
 
   const radarExams = allAdmissions.filter(e =>
-    e.source === 'Sarkari Radar' ||
-    (e.id && String(e.id).startsWith('exam-')) ||
-    e.radarCategory === 'exam'
+    isItemActive(e) && (
+      e.source === 'Sarkari Radar' ||
+      (e.id && String(e.id).startsWith('exam-')) ||
+      e.radarCategory === 'exam'
+    )
   );
 
   // Helper: check if opening is tailored for students / scholars
@@ -114,7 +142,9 @@ export function renderRadarTable(container, portalData, activeTab = 'all', searc
     });
   }
 
+  let paginationEl = document.getElementById('radar-pagination');
   if (itemsToDisplay.length === 0) {
+    if (paginationEl) paginationEl.innerHTML = '';
     container.innerHTML = `
       <tr>
         <td colspan="6" class="radar-empty-cell">
@@ -143,7 +173,15 @@ export function renderRadarTable(container, portalData, activeTab = 'all', searc
     return 0;
   });
 
-  container.innerHTML = sorted.map(item => {
+  // Paginate: 10 jobs per page
+  const totalItems = sorted.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / RADAR_PAGE_SIZE));
+  if (currentRadarPage > totalPages) currentRadarPage = totalPages;
+  if (currentRadarPage < 1) currentRadarPage = 1;
+  const startIdx = (currentRadarPage - 1) * RADAR_PAGE_SIZE;
+  const pagedItems = sorted.slice(startIdx, startIdx + RADAR_PAGE_SIZE);
+
+  container.innerHTML = pagedItems.map(item => {
     const displayTitle = item.what || item.title || 'Government Vacancy';
     const orgName = item.org || item.organization || 'Government Body';
     const sectorName = item.sector || (item.radarCategory === 'research' ? 'Research & Fellowship' : item.radarCategory === 'psu' ? 'Public Sector (PSU)' : 'Government');
@@ -240,4 +278,128 @@ export function renderRadarTable(container, portalData, activeTab = 'all', searc
       </tr>
     `;
   }).join('');
+
+  // Render Pagination Bar (10 per page)
+  if (!paginationEl) {
+    paginationEl = document.createElement('div');
+    paginationEl.id = 'radar-pagination';
+    paginationEl.className = 'ctx-pagination-bar';
+    const anchor = container.closest('.table-responsive') || container.closest('table');
+    anchor?.insertAdjacentElement('afterend', paginationEl);
+  }
+
+  if (totalPages <= 1) {
+    paginationEl.innerHTML = totalItems > 0
+      ? `<span class="ctx-page-info">Showing all ${totalItems} active opening${totalItems === 1 ? '' : 's'}</span>`
+      : '';
+    return;
+  }
+
+  const endIdx = Math.min(startIdx + RADAR_PAGE_SIZE, totalItems);
+  let pagesHtml = '';
+  for (let p = 1; p <= totalPages; p++) {
+    pagesHtml += `<button type="button" class="ctx-page-btn ${p === currentRadarPage ? 'is-active' : ''}" data-radar-page="${p}">${p}</button>`;
+  }
+
+  paginationEl.innerHTML = `
+    <span class="ctx-page-info">Showing ${startIdx + 1}–${endIdx} of ${totalItems} openings</span>
+    <div class="ctx-page-buttons">
+      <button type="button" class="ctx-page-btn" data-radar-page="${currentRadarPage - 1}" ${currentRadarPage <= 1 ? 'disabled' : ''}>&larr; Prev</button>
+      ${pagesHtml}
+      <button type="button" class="ctx-page-btn" data-radar-page="${currentRadarPage + 1}" ${currentRadarPage >= totalPages ? 'disabled' : ''}>Next &rarr;</button>
+    </div>
+  `;
+
+  paginationEl.querySelectorAll('.ctx-page-btn[data-radar-page]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const targetPage = parseInt(btn.getAttribute('data-radar-page'), 10);
+      if (!targetPage || targetPage < 1 || targetPage > totalPages || targetPage === currentRadarPage) return;
+      const reqId = ++radarRequestSeq;
+      currentRadarPage = targetPage;
+
+      try {
+        const res = await fetchRadarJobs({ tab: activeTab, q: searchQuery, page: targetPage, limit: RADAR_PAGE_SIZE });
+        if (reqId !== radarRequestSeq) return;
+        if (res?.success && Array.isArray(res.data)) {
+          // Render backend-paginated slice while preserving full-tab counts
+          const serverItems = res.data;
+          const serverMeta = res.meta || {};
+          renderRadarTableRowsAndPager(container, serverItems, serverMeta, portalData, activeTab, searchQuery);
+          document.getElementById('special-openings-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+      } catch {
+        // Fallback to local slice if backend unreachable
+      }
+
+      renderRadarTable(container, portalData, activeTab, searchQuery);
+      document.getElementById('special-openings-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+}
+
+function renderRadarTableRowsAndPager(container, rows, meta, portalData, activeTab, searchQuery) {
+  const todayTimestamp = new Date(new Date().setHours(0, 0, 0, 0)).getTime();
+  container.innerHTML = rows.map(item => {
+    const displayTitle = item.what || item.title || 'Government Vacancy';
+    const orgName = item.org || item.organization || 'Government Body';
+    const sectorName = item.sector || (item.radarCategory === 'research' ? 'Research & Fellowship' : item.radarCategory === 'psu' ? 'Public Sector (PSU)' : 'Government');
+    const stateName = item.state || 'Central / All India';
+    const levelTag = item.level && item.level !== 'central' ? `<span class="radar-level-badge">${escapeHtml(item.level)}</span>` : '';
+    const typeBadge = item.radarType ? `<span class="radar-type-tag">${escapeHtml(item.radarType)}</span>` : '';
+    let dateHtml = `<span class="radar-date-val text-muted">See Official Notice</span>`;
+    if (item.lastDate) {
+      const deadlineTime = new Date(item.lastDate).getTime();
+      const diffDays = Math.round((deadlineTime - todayTimestamp) / 86400000);
+      const pillClass = diffDays <= 3 ? 'is-urgent' : 'is-active';
+      const pillText = diffDays === 0 ? 'Last day today!' : `${diffDays} days left`;
+      const formatted = item.lastDateFormatted || item.lastDate;
+      dateHtml = `<div class="radar-date-cell"><span class="radar-date-pill ${pillClass}">${pillText}</span><span class="radar-date-val">Until ${escapeHtml(formatted)}</span></div>`;
+    }
+    const officialUrl = safeLink(item.applyUrl || item.officialSite || item.link);
+    const hasOfficial = officialUrl && officialUrl !== '#';
+    return `
+      <tr class="radar-table-row" data-id="${escapeHtml(item.id)}">
+        <td class="td-post"><div class="radar-post-title-group"><span class="radar-post-title">${escapeHtml(displayTitle)}</span></div></td>
+        <td class="td-org"><div class="radar-org-name">${escapeHtml(orgName)}</div></td>
+        <td class="td-sector"><span class="badge badge-sector">${escapeHtml(sectorName)}</span></td>
+        <td class="td-state"><div class="radar-state-box"><span class="radar-state-text">${escapeHtml(stateName)}</span>${levelTag}</div></td>
+        <td class="td-date">${dateHtml}</td>
+        <td class="td-action text-right"><div class="radar-action-btn-group"><button type="button" class="btn-radar-details" data-id="${escapeHtml(item.id)}">Details</button>${hasOfficial ? `<a href="${officialUrl}" target="_blank" rel="nofollow noopener" class="btn-radar-official" onclick="event.stopPropagation();">Apply</a>` : ''}</div></td>
+      </tr>
+    `;
+  }).join('');
+
+  const paginationEl = document.getElementById('radar-pagination');
+  if (!paginationEl) return;
+  const totalItems = meta.total || rows.length;
+  const totalPages = meta.totalPages || 1;
+  const page = meta.page || currentRadarPage;
+  const startIdx = (page - 1) * RADAR_PAGE_SIZE;
+  const endIdx = Math.min(startIdx + rows.length, totalItems);
+  let pagesHtml = '';
+  for (let p = 1; p <= totalPages; p++) {
+    pagesHtml += `<button type="button" class="ctx-page-btn ${p === page ? 'is-active' : ''}" data-radar-page="${p}">${p}</button>`;
+  }
+  paginationEl.innerHTML = `
+    <span class="ctx-page-info">Showing ${startIdx + 1}–${endIdx} of ${totalItems} openings</span>
+    <div class="ctx-page-buttons">
+      <button type="button" class="ctx-page-btn" data-radar-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>&larr; Prev</button>
+      ${pagesHtml}
+      <button type="button" class="ctx-page-btn" data-radar-page="${page + 1}" ${page >= totalPages ? 'disabled' : ''}>Next &rarr;</button>
+    </div>
+  `;
+  paginationEl.querySelectorAll('.ctx-page-btn[data-radar-page]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const targetPage = parseInt(btn.getAttribute('data-radar-page'), 10);
+      if (!targetPage || targetPage < 1 || targetPage > totalPages || targetPage === currentRadarPage) return;
+      const reqId = ++radarRequestSeq;
+      currentRadarPage = targetPage;
+      const res = await fetchRadarJobs({ tab: activeTab, q: searchQuery, page: targetPage, limit: RADAR_PAGE_SIZE });
+      if (reqId === radarRequestSeq && res?.success && Array.isArray(res.data)) {
+        renderRadarTableRowsAndPager(container, res.data, res.meta || {}, portalData, activeTab, searchQuery);
+        document.getElementById('special-openings-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
 }

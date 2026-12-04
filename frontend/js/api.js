@@ -70,8 +70,27 @@ export async function fetchCategories() {
   return await response.json();
 }
 
-export async function fetchRadarJobs() {
-  const response = await fetchWithFallback('/radar');
+export async function fetchRadarJobs(params = {}) {
+  const qs = new URLSearchParams();
+  if (params.tab) qs.set('tab', params.tab);
+  if (params.q) qs.set('q', params.q);
+  if (params.page) qs.set('page', String(params.page));
+  if (params.limit) qs.set('limit', String(params.limit));
+  const queryStr = qs.toString();
+  const response = await fetchWithFallback(`/radar${queryStr ? `?${queryStr}` : ''}`);
+  return await response.json();
+}
+
+export async function fetchSecondaryPage(params = {}) {
+  const qs = new URLSearchParams();
+  if (params.tab) qs.set('tab', params.tab);
+  if (params.q) qs.set('q', params.q);
+  if (params.sector && params.sector !== 'all') qs.set('sector', params.sector);
+  if (params.state && params.state !== 'all') qs.set('state', params.state);
+  if (params.qualification && params.qualification !== 'all') qs.set('qualification', params.qualification);
+  if (params.page) qs.set('page', String(params.page));
+  if (params.limit) qs.set('limit', String(params.limit));
+  const response = await fetchWithFallback(`/secondary?${qs.toString()}`);
   return await response.json();
 }
 

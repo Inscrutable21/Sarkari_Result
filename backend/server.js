@@ -1193,23 +1193,133 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  // Dedicated endpoint to serve Sarkari Radar dataset exclusively
+  // Dedicated endpoint to serve Sarkari Radar dataset exclusively (supports backend pagination)
   if (url.pathname === "/api/radar" && request.method === "GET") {
     const { getPortalDatasetFromMongo } = require("./src/services/mongoService");
+    const { paginateItems } = require("./src/utils/pagination");
     try {
-      const allJobs = await getPortalDatasetFromMongo("jobs") || [];
-      const radarJobs = allJobs.filter(j => j.source === 'Sarkari Radar' || (j.id && j.id.startsWith('sr-')) || j.radarCategory);
-      const allAdmissions = await getPortalDatasetFromMongo("admissions") || [];
-      const radarExams = allAdmissions.filter(e => e.source === 'Sarkari Radar' || (e.id && e.id.startsWith('exam-')) || e.radarCategory);
+      const todayIso = new Date().toISOString().split('T')[0];
+      const isActiveItem = (item) =>
+        item && item.isActive !== false && item.isExpired !== true && (!item.lastDate || item.lastDate >= todayIso);
+
+      const allJobs = (await getPortalDatasetFromMongo("jobs")) || [];
+      const radarJobs = allJobs.filter(j =>
+        isActiveItem(j) && (j.source === 'Sarkari Radar' || (j.id && j.id.startsWith('sr-')) || Boolean(j.radarCategory))
+      );
+      const allAdmissions = (await getPortalDatasetFromMongo("admissions")) || [];
+      const radarExams = allAdmissions.filter(e =>
+        isActiveItem(e) && (e.source === 'Sarkari Radar' || (e.id && e.id.startsWith('exam-')) || e.radarCategory === 'exam')
+      );
+
+      const isStudent = (j) =>
+        j.targetAudience === 'student' || j.targetAudience === 'both' ||
+        j.radarCategory === 'research' || j.radarCategory === 'intern' ||
+        /\b(jrf|srf|phd|fellow|intern|apprentice|trainee|gate|graduate)\b/i.test(`${j.title || ''} ${j.what || ''} ${j.qualification || ''}`);
+      const isProfessional = (j) =>
+        j.targetAudience === 'professional' || j.targetAudience === 'both' ||
+        /\b(scientist|faculty|professor|lateral|experienced|manager|officer|specialist|postdoc)\b/i.test(`${j.title || ''} ${j.what || ''} ${j.qualification || ''}`);
+
+      const counts = {
+        all: radarJobs.length,
+        student: radarJobs.filter(isStudent).length,
+        professional: radarJobs.filter(isProfessional).length,
+        research: radarJobs.filter(j => j.radarCategory === 'research').length,
+        psu: radarJobs.filter(j => j.radarCategory === 'psu').length,
+        govt: radarJobs.filter(j => j.radarCategory === 'govt').length,
+        state: radarJobs.filter(j => j.radarCategory === 'state' || j.level === 'state' || j.level === 'district' || j.level === 'block' || (j.state && j.state !== 'Central / All India' && j.state !== 'All India')).length,
+        intern: radarJobs.filter(j => j.radarCategory === 'intern').length,
+        exams: radarExams.length
+      };
+
+      const tab = url.searchParams.get("tab") || "all";
+      const q = (url.searchParams.get("q") || "").trim().toLowerCase();
+
+      let filtered = [];
+      if (tab === "exams") filtered = radarExams;
+      else if (tab === "student") filtered = radarJobs.filter(isStudent);
+      else if (tab === "professional") filtered = radarJobs.filter(isProfessional);
+      else if (tab === "state") {
+        filtered = radarJobs.filter(j => j.radarCategory === 'state' || j.level === 'state' || j.level === 'district' || j.level === 'block' || (j.state && j.state !== 'Central / All India' && j.state !== 'All India'));
+      } else if (tab === "all") filtered = radarJobs;
+      else filtered = radarJobs.filter(j => j.radarCategory === tab);
+
+      if (q) {
+        filtered = filtered.filter(item =>
+          `${item.title || ''} ${item.what || ''} ${item.org || ''} ${item.state || ''} ${item.sector || ''} ${item.radarType || ''} ${item.qualification || ''}`.toLowerCase().includes(q)
+        );
+      }
+
+      filtered = [...filtered].sort((a, b) => {
+        if (a.lastDate && b.lastDate) return a.lastDate.localeCompare(b.lastDate);
+        if (a.lastDate) return -1;
+        if (b.lastDate) return 1;
+        return 0;
+      });
+
+      const hasPagination = url.searchParams.has("page") || url.searchParams.has("limit");
+      const paged = hasPagination
+        ? paginateItems(filtered, url.searchParams.get("page"), url.searchParams.get("limit"), 10)
+        : { items: filtered, pagination: { page: 1, limit: filtered.length || 10, total: filtered.length, totalPages: 1, hasNext: false, hasPrev: false } };
+
       response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
       response.end(JSON.stringify({
         success: true,
-        data: radarJobs,
-        exams: radarExams,
+        data: paged.items,
+        exams: hasPagination ? undefined : radarExams,
         meta: {
-          total: radarJobs.length,
+          total: filtered.length,
           examsCount: radarExams.length,
+          counts,
+          ...paged.pagination,
           source: "https://sarkaritech.netlify.app/"
+        }
+      }));
+    } catch (err) {
+      response.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Dedicated paginated endpoint for Examinations & Verification Services (answerKeys, syllabus, admissions, certificates)
+  if (url.pathname === "/api/secondary" && request.method === "GET") {
+    const { getPortalDatasetFromMongo } = require("./src/services/mongoService");
+    const { paginateItems } = require("./src/utils/pagination");
+    try {
+      const allowedTabs = ["answerKeys", "syllabus", "admissions", "certificates"];
+      const tab = allowedTabs.includes(url.searchParams.get("tab")) ? url.searchParams.get("tab") : "answerKeys";
+      let items = (await getPortalDatasetFromMongo(tab)) || [];
+
+      const q = (url.searchParams.get("q") || "").trim().toLowerCase();
+      const sector = (url.searchParams.get("sector") || "").trim().toLowerCase();
+      const state = (url.searchParams.get("state") || "").trim();
+      const qualification = (url.searchParams.get("qualification") || "").trim();
+
+      if (sector && sector !== "all") {
+        items = items.filter(it => it.sectorBadge?.toLowerCase() === sector || it.sector?.toLowerCase() === sector);
+      }
+      if (state && state !== "all") {
+        items = items.filter(it => it.state === state);
+      }
+      if (qualification && qualification !== "all") {
+        items = items.filter(it => it.qualification === qualification);
+      }
+      if (q) {
+        items = items.filter(it =>
+          it.title?.toLowerCase().includes(q) ||
+          it.organization?.toLowerCase().includes(q) ||
+          it.sector?.toLowerCase().includes(q)
+        );
+      }
+
+      const paged = paginateItems(items, url.searchParams.get("page"), url.searchParams.get("limit"), 10);
+      response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({
+        success: true,
+        data: paged.items,
+        meta: {
+          tab,
+          ...paged.pagination
         }
       }));
     } catch (err) {
@@ -1317,12 +1427,23 @@ const server = createServer(async (request, response) => {
         );
       }
 
+      const hasPagination = url.searchParams.has("page") || url.searchParams.has("limit");
+      let responseItems = items;
+      let paginationMeta = {};
+      if (hasPagination) {
+        const { paginateItems } = require("./src/utils/pagination");
+        const paged = paginateItems(items, url.searchParams.get("page"), url.searchParams.get("limit"), 10);
+        responseItems = paged.items;
+        paginationMeta = paged.pagination;
+      }
+
       response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
       response.end(JSON.stringify({
         success: true,
-        data: items,
+        data: responseItems,
         meta: {
           total: items.length,
+          ...paginationMeta,
           source: "mongodb",
           filters: { activeOnly, discipline: disciplineFilter, sector: sectorFilter, state: stateFilter, qualification: qualFilter, q: queryFilter }
         }

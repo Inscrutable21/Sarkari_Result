@@ -64,6 +64,10 @@ function isProfessionalOpening(item) {
   return /\b(scientist|faculty|professor|lateral|experienced|manager|specialist|officer|postdoc|executive)\b/.test(corpus);
 }
 
+const CTX_PAGE_SIZE = 10;
+let currentCtxPage = 1;
+let lastCtxFilterKey = '';
+
 /**
  * Renders the dedicated Context.dev section
  * @param {HTMLElement} container - Card grid DOM element
@@ -73,6 +77,12 @@ function isProfessionalOpening(item) {
  */
 export function renderContextDevSection(container, portalData, activeTab = 'all', searchQuery = '') {
   if (!container) return;
+
+  const filterKey = `${activeTab}|${String(searchQuery || '').trim().toLowerCase()}`;
+  if (filterKey !== lastCtxFilterKey) {
+    currentCtxPage = 1;
+    lastCtxFilterKey = filterKey;
+  }
 
   const allJobs = portalData.latestJobs || [];
   const allTrending = portalData.trending || [];
@@ -178,7 +188,9 @@ export function renderContextDevSection(container, portalData, activeTab = 'all'
   }
 
   // 5. Handle empty state
+  let paginationEl = document.getElementById('context-dev-pagination');
   if (filtered.length === 0) {
+    if (paginationEl) paginationEl.innerHTML = '';
     container.innerHTML = `
       <div class="ctx-empty-state">
         <div class="ctx-empty-icon">
@@ -206,8 +218,16 @@ export function renderContextDevSection(container, portalData, activeTab = 'all'
     return 0;
   });
 
+  // 6b. Paginate: 10 jobs per page
+  const totalItems = sorted.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / CTX_PAGE_SIZE));
+  if (currentCtxPage > totalPages) currentCtxPage = totalPages;
+  if (currentCtxPage < 1) currentCtxPage = 1;
+  const startIdx = (currentCtxPage - 1) * CTX_PAGE_SIZE;
+  const pagedItems = sorted.slice(startIdx, startIdx + CTX_PAGE_SIZE);
+
   // 7. Render interactive cards
-  container.innerHTML = sorted.map(item => {
+  container.innerHTML = pagedItems.map(item => {
     const title = item.title || 'Government Institutional Opening';
     const org = item.organization || 'Government Institution';
     const initials = getOrgInitials(org, title);
@@ -343,6 +363,46 @@ export function renderContextDevSection(container, portalData, activeTab = 'all'
       const id = card.getAttribute('data-id');
       const item = allContextOpenings.find(i => String(i.id) === String(id));
       if (item) openModal(item);
+    });
+  });
+
+  // 9. Render Pagination Controls (10 per page)
+  if (!paginationEl) {
+    paginationEl = document.createElement('div');
+    paginationEl.id = 'context-dev-pagination';
+    paginationEl.className = 'ctx-pagination-bar';
+    container.insertAdjacentElement('afterend', paginationEl);
+  }
+
+  if (totalPages <= 1) {
+    paginationEl.innerHTML = totalItems > 0
+      ? `<span class="ctx-page-info">Showing all ${totalItems} active opening${totalItems === 1 ? '' : 's'}</span>`
+      : '';
+    return;
+  }
+
+  const endIdx = Math.min(startIdx + CTX_PAGE_SIZE, totalItems);
+  let pagesHtml = '';
+  for (let p = 1; p <= totalPages; p++) {
+    pagesHtml += `<button type="button" class="ctx-page-btn ${p === currentCtxPage ? 'is-active' : ''}" data-ctx-page="${p}">${p}</button>`;
+  }
+
+  paginationEl.innerHTML = `
+    <span class="ctx-page-info">Showing ${startIdx + 1}–${endIdx} of ${totalItems} openings</span>
+    <div class="ctx-page-buttons">
+      <button type="button" class="ctx-page-btn" data-ctx-page="${currentCtxPage - 1}" ${currentCtxPage <= 1 ? 'disabled' : ''}>&larr; Prev</button>
+      ${pagesHtml}
+      <button type="button" class="ctx-page-btn" data-ctx-page="${currentCtxPage + 1}" ${currentCtxPage >= totalPages ? 'disabled' : ''}>Next &rarr;</button>
+    </div>
+  `;
+
+  paginationEl.querySelectorAll('.ctx-page-btn[data-ctx-page]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetPage = parseInt(btn.getAttribute('data-ctx-page'), 10);
+      if (!targetPage || targetPage < 1 || targetPage > totalPages || targetPage === currentCtxPage) return;
+      currentCtxPage = targetPage;
+      renderContextDevSection(container, portalData, activeTab, searchQuery);
+      document.getElementById('context-dev-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
 }
