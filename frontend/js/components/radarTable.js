@@ -3,7 +3,7 @@
  * Displays categorized recruitment listings (Research, PSU, Central, State, Internships) with quick tabs and instant search.
  */
 
-import { escapeHtml, safeLink } from './utils.js';
+import { escapeHtml, safeLink, renderCompactPager } from './utils.js';
 import { fetchRadarJobs } from '../api.js';
 
 const RADAR_PAGE_SIZE = 10;
@@ -279,7 +279,7 @@ export function renderRadarTable(container, portalData, activeTab = 'all', searc
     `;
   }).join('');
 
-  // Render Pagination Bar (10 per page)
+  // Render Pagination Bar (10 per page, compact Infosys style)
   if (!paginationEl) {
     paginationEl = document.createElement('div');
     paginationEl.id = 'radar-pagination';
@@ -288,53 +288,27 @@ export function renderRadarTable(container, portalData, activeTab = 'all', searc
     anchor?.insertAdjacentElement('afterend', paginationEl);
   }
 
-  if (totalPages <= 1) {
-    paginationEl.innerHTML = totalItems > 0
-      ? `<span class="ctx-page-info">Showing all ${totalItems} active opening${totalItems === 1 ? '' : 's'}</span>`
-      : '';
-    return;
-  }
-
-  const endIdx = Math.min(startIdx + RADAR_PAGE_SIZE, totalItems);
-  let pagesHtml = '';
-  for (let p = 1; p <= totalPages; p++) {
-    pagesHtml += `<button type="button" class="ctx-page-btn ${p === currentRadarPage ? 'is-active' : ''}" data-radar-page="${p}">${p}</button>`;
-  }
-
-  paginationEl.innerHTML = `
-    <span class="ctx-page-info">Showing ${startIdx + 1}–${endIdx} of ${totalItems} openings</span>
-    <div class="ctx-page-buttons">
-      <button type="button" class="ctx-page-btn" data-radar-page="${currentRadarPage - 1}" ${currentRadarPage <= 1 ? 'disabled' : ''}>&larr; Prev</button>
-      ${pagesHtml}
-      <button type="button" class="ctx-page-btn" data-radar-page="${currentRadarPage + 1}" ${currentRadarPage >= totalPages ? 'disabled' : ''}>Next &rarr;</button>
-    </div>
-  `;
-
-  paginationEl.querySelectorAll('.ctx-page-btn[data-radar-page]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const targetPage = parseInt(btn.getAttribute('data-radar-page'), 10);
-      if (!targetPage || targetPage < 1 || targetPage > totalPages || targetPage === currentRadarPage) return;
-      const reqId = ++radarRequestSeq;
-      currentRadarPage = targetPage;
-
-      try {
-        const res = await fetchRadarJobs({ tab: activeTab, q: searchQuery, page: targetPage, limit: RADAR_PAGE_SIZE });
-        if (reqId !== radarRequestSeq) return;
-        if (res?.success && Array.isArray(res.data)) {
-          // Render backend-paginated slice while preserving full-tab counts
-          const serverItems = res.data;
-          const serverMeta = res.meta || {};
-          renderRadarTableRowsAndPager(container, serverItems, serverMeta, portalData, activeTab, searchQuery);
-          document.getElementById('special-openings-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          return;
-        }
-      } catch {
-        // Fallback to local slice if backend unreachable
+  const handleRadarPageChange = async (targetPage) => {
+    const reqId = ++radarRequestSeq;
+    currentRadarPage = targetPage;
+    try {
+      const res = await fetchRadarJobs({ tab: activeTab, q: searchQuery, page: targetPage, limit: RADAR_PAGE_SIZE });
+      if (reqId === radarRequestSeq && res?.success && Array.isArray(res.data)) {
+        renderRadarTableRowsAndPager(container, res.data, res.meta || {}, portalData, activeTab, searchQuery);
+        document.getElementById('special-openings-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
       }
+    } catch {}
+    renderRadarTable(container, portalData, activeTab, searchQuery);
+    document.getElementById('special-openings-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
-      renderRadarTable(container, portalData, activeTab, searchQuery);
-      document.getElementById('special-openings-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+  renderCompactPager(paginationEl, {
+    page: currentRadarPage,
+    limit: RADAR_PAGE_SIZE,
+    total: totalItems,
+    totalPages,
+    onPageChange: handleRadarPageChange
   });
 }
 
@@ -346,7 +320,6 @@ function renderRadarTableRowsAndPager(container, rows, meta, portalData, activeT
     const sectorName = item.sector || (item.radarCategory === 'research' ? 'Research & Fellowship' : item.radarCategory === 'psu' ? 'Public Sector (PSU)' : 'Government');
     const stateName = item.state || 'Central / All India';
     const levelTag = item.level && item.level !== 'central' ? `<span class="radar-level-badge">${escapeHtml(item.level)}</span>` : '';
-    const typeBadge = item.radarType ? `<span class="radar-type-tag">${escapeHtml(item.radarType)}</span>` : '';
     let dateHtml = `<span class="radar-date-val text-muted">See Official Notice</span>`;
     if (item.lastDate) {
       const deadlineTime = new Date(item.lastDate).getTime();
@@ -372,27 +345,12 @@ function renderRadarTableRowsAndPager(container, rows, meta, portalData, activeT
 
   const paginationEl = document.getElementById('radar-pagination');
   if (!paginationEl) return;
-  const totalItems = meta.total || rows.length;
-  const totalPages = meta.totalPages || 1;
-  const page = meta.page || currentRadarPage;
-  const startIdx = (page - 1) * RADAR_PAGE_SIZE;
-  const endIdx = Math.min(startIdx + rows.length, totalItems);
-  let pagesHtml = '';
-  for (let p = 1; p <= totalPages; p++) {
-    pagesHtml += `<button type="button" class="ctx-page-btn ${p === page ? 'is-active' : ''}" data-radar-page="${p}">${p}</button>`;
-  }
-  paginationEl.innerHTML = `
-    <span class="ctx-page-info">Showing ${startIdx + 1}–${endIdx} of ${totalItems} openings</span>
-    <div class="ctx-page-buttons">
-      <button type="button" class="ctx-page-btn" data-radar-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>&larr; Prev</button>
-      ${pagesHtml}
-      <button type="button" class="ctx-page-btn" data-radar-page="${page + 1}" ${page >= totalPages ? 'disabled' : ''}>Next &rarr;</button>
-    </div>
-  `;
-  paginationEl.querySelectorAll('.ctx-page-btn[data-radar-page]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const targetPage = parseInt(btn.getAttribute('data-radar-page'), 10);
-      if (!targetPage || targetPage < 1 || targetPage > totalPages || targetPage === currentRadarPage) return;
+  renderCompactPager(paginationEl, {
+    page: meta.page || currentRadarPage,
+    limit: RADAR_PAGE_SIZE,
+    total: meta.total || rows.length,
+    totalPages: meta.totalPages || 1,
+    onPageChange: async (targetPage) => {
       const reqId = ++radarRequestSeq;
       currentRadarPage = targetPage;
       const res = await fetchRadarJobs({ tab: activeTab, q: searchQuery, page: targetPage, limit: RADAR_PAGE_SIZE });
@@ -400,6 +358,6 @@ function renderRadarTableRowsAndPager(container, rows, meta, portalData, activeT
         renderRadarTableRowsAndPager(container, res.data, res.meta || {}, portalData, activeTab, searchQuery);
         document.getElementById('special-openings-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-    });
+    }
   });
 }

@@ -4,7 +4,7 @@
  */
 
 import { state, filterItems } from '../state.js';
-import { escapeHtml, safeLink } from './utils.js';
+import { escapeHtml, safeLink, renderCompactPager } from './utils.js';
 import { fetchSecondaryPage } from '../api.js';
 
 const SECONDARY_PAGE_SIZE = 10;
@@ -71,97 +71,10 @@ export function renderSecondaryGrid(container, items) {
     container.insertAdjacentElement('afterend', paginationEl);
   }
 
-  if (totalPages <= 1) {
-    paginationEl.innerHTML = totalItems > 0
-      ? `<span class="ctx-page-info">Showing all ${totalItems} item${totalItems === 1 ? '' : 's'}</span>`
-      : '';
-    return;
-  }
-
-  const endIdx = Math.min(startIdx + SECONDARY_PAGE_SIZE, totalItems);
-  let pagesHtml = '';
-  for (let p = 1; p <= totalPages; p++) {
-    pagesHtml += `<button type="button" class="ctx-page-btn ${p === currentSecondaryPage ? 'is-active' : ''}" data-sec-page="${p}">${p}</button>`;
-  }
-
-  paginationEl.innerHTML = `
-    <span class="ctx-page-info">Showing ${startIdx + 1}–${endIdx} of ${totalItems} items</span>
-    <div class="ctx-page-buttons">
-      <button type="button" class="ctx-page-btn" data-sec-page="${currentSecondaryPage - 1}" ${currentSecondaryPage <= 1 ? 'disabled' : ''}>&larr; Prev</button>
-      ${pagesHtml}
-      <button type="button" class="ctx-page-btn" data-sec-page="${currentSecondaryPage + 1}" ${currentSecondaryPage >= totalPages ? 'disabled' : ''}>Next &rarr;</button>
-    </div>
-  `;
-
-  paginationEl.querySelectorAll('.ctx-page-btn[data-sec-page]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const targetPage = parseInt(btn.getAttribute('data-sec-page'), 10);
-      if (!targetPage || targetPage < 1 || targetPage > totalPages || targetPage === currentSecondaryPage) return;
-      const reqId = ++secondaryRequestSeq;
-      currentSecondaryPage = targetPage;
-
-      try {
-        const res = await fetchSecondaryPage({
-          tab: state.activeSecondaryTab,
-          q: state.filters.searchQuery,
-          sector: state.filters.sector,
-          state: state.filters.state,
-          qualification: state.filters.qualification,
-          page: targetPage,
-          limit: SECONDARY_PAGE_SIZE
-        });
-        if (reqId === secondaryRequestSeq && res?.success && Array.isArray(res.data)) {
-          const serverItems = res.data;
-          container.innerHTML = serverItems.map(item => `
-            <div class="secondary-card" data-id="${escapeHtml(item.id)}">
-              <div style="flex: 1;">
-                <div style="font-size: 0.925rem; font-weight: 600; line-height: 1.4; margin-bottom: 0.5rem;">${escapeHtml(item.title)}</div>
-                <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-                  <span class="badge badge-sector" style="--badge-color: ${item.sectorColor}; --badge-bg: ${item.sectorColor}15">${escapeHtml(item.sector || 'General')}</span>
-                  <span class="badge badge-state">${escapeHtml(item.state || 'India')}</span>
-                </div>
-              </div>
-              <a href="${safeLink(item.link)}" target="_blank" rel="nofollow noopener" class="btn-secondary-action" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="event.stopPropagation();">Open &nearr;</a>
-            </div>
-          `).join('');
-          renderSecondaryGridPager(paginationEl, res.meta || {}, container, items);
-          document.getElementById('secondary-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          return;
-        }
-      } catch {
-        // Fallback to local slice
-      }
-
-      renderSecondaryGrid(container, items);
-      document.getElementById('secondary-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  });
-}
-
-function renderSecondaryGridPager(paginationEl, meta, container, items) {
-  const totalItems = meta.total || 0;
-  const totalPages = meta.totalPages || 1;
-  const page = meta.page || currentSecondaryPage;
-  const startIdx = (page - 1) * SECONDARY_PAGE_SIZE;
-  const endIdx = Math.min(startIdx + SECONDARY_PAGE_SIZE, totalItems);
-  let pagesHtml = '';
-  for (let p = 1; p <= totalPages; p++) {
-    pagesHtml += `<button type="button" class="ctx-page-btn ${p === page ? 'is-active' : ''}" data-sec-page="${p}">${p}</button>`;
-  }
-  paginationEl.innerHTML = `
-    <span class="ctx-page-info">Showing ${startIdx + 1}–${endIdx} of ${totalItems} items</span>
-    <div class="ctx-page-buttons">
-      <button type="button" class="ctx-page-btn" data-sec-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>&larr; Prev</button>
-      ${pagesHtml}
-      <button type="button" class="ctx-page-btn" data-sec-page="${page + 1}" ${page >= totalPages ? 'disabled' : ''}>Next &rarr;</button>
-    </div>
-  `;
-  paginationEl.querySelectorAll('.ctx-page-btn[data-sec-page]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const targetPage = parseInt(btn.getAttribute('data-sec-page'), 10);
-      if (!targetPage || targetPage < 1 || targetPage > totalPages || targetPage === currentSecondaryPage) return;
-      const reqId = ++secondaryRequestSeq;
-      currentSecondaryPage = targetPage;
+  const handleSecPageChange = async (targetPage) => {
+    const reqId = ++secondaryRequestSeq;
+    currentSecondaryPage = targetPage;
+    try {
       const res = await fetchSecondaryPage({
         tab: state.activeSecondaryTab,
         q: state.filters.searchQuery,
@@ -184,9 +97,26 @@ function renderSecondaryGridPager(paginationEl, meta, container, items) {
             <a href="${safeLink(item.link)}" target="_blank" rel="nofollow noopener" class="btn-secondary-action" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="event.stopPropagation();">Open &nearr;</a>
           </div>
         `).join('');
-        renderSecondaryGridPager(paginationEl, res.meta || {}, container, items);
+        renderCompactPager(paginationEl, {
+          page: res.meta?.page || targetPage,
+          limit: SECONDARY_PAGE_SIZE,
+          total: res.meta?.total || totalItems,
+          totalPages: res.meta?.totalPages || totalPages,
+          onPageChange: handleSecPageChange
+        });
         document.getElementById('secondary-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
       }
-    });
+    } catch {}
+    renderSecondaryGrid(container, items);
+    document.getElementById('secondary-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  renderCompactPager(paginationEl, {
+    page: currentSecondaryPage,
+    limit: SECONDARY_PAGE_SIZE,
+    total: totalItems,
+    totalPages,
+    onPageChange: handleSecPageChange
   });
 }

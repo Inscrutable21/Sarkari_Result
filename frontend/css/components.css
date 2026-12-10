@@ -4074,11 +4074,12 @@ ol.modal-detail-points { list-style: decimal; }
 .ctx-pagination-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 0.75rem;
+  width: 100%;
   margin-top: 1.25rem;
-  padding-top: 1rem;
+  padding-top: 0.85rem;
   border-top: 1px solid rgba(148, 163, 184, 0.25);
 }
 .ctx-page-info {
@@ -4117,4 +4118,46 @@ ol.modal-detail-points { list-style: decimal; }
 .ctx-page-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+
+/* Compact Infosys-style Pager (<  1 - 10 of 314  >) */
+.compact-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 0.75rem 0.5rem;
+}
+.compact-pager-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #475569;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.compact-pager-btn:hover:not(:disabled) {
+  background: rgba(15, 23, 42, 0.06);
+  color: #0f172a;
+}
+.compact-pager-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.compact-pager-label {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #475569;
+  letter-spacing: 0.01em;
+}
+.matrix-pager-wrap {
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  background: #ffffff;
+  border-radius: 0 0 12px 12px;
 }

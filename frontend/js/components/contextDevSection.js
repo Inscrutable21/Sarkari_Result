@@ -4,7 +4,7 @@
  * extracted from premier Indian institutions (IITs, NITs, IISc, CSIR, DRDO, ISRO, PSUs).
  */
 
-import { escapeHtml, safeLink } from './utils.js';
+import { escapeHtml, safeLink, renderCompactPager } from './utils.js';
 import { openModal } from './modals.js';
 
 /**
@@ -64,7 +64,7 @@ function isProfessionalOpening(item) {
   return /\b(scientist|faculty|professor|lateral|experienced|manager|specialist|officer|postdoc|executive)\b/.test(corpus);
 }
 
-const CTX_PAGE_SIZE = 10;
+const getCtxPageSize = () => (typeof window !== 'undefined' && window.innerWidth <= 768 ? 5 : 10);
 let currentCtxPage = 1;
 let lastCtxFilterKey = '';
 
@@ -218,13 +218,14 @@ export function renderContextDevSection(container, portalData, activeTab = 'all'
     return 0;
   });
 
-  // 6b. Paginate: 10 jobs per page
+  // 6b. Paginate: 5 jobs per page on mobile (<= 768px), 10 on desktop
+  const pageSize = getCtxPageSize();
   const totalItems = sorted.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / CTX_PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   if (currentCtxPage > totalPages) currentCtxPage = totalPages;
   if (currentCtxPage < 1) currentCtxPage = 1;
-  const startIdx = (currentCtxPage - 1) * CTX_PAGE_SIZE;
-  const pagedItems = sorted.slice(startIdx, startIdx + CTX_PAGE_SIZE);
+  const startIdx = (currentCtxPage - 1) * pageSize;
+  const pagedItems = sorted.slice(startIdx, startIdx + pageSize);
 
   // 7. Render interactive cards
   container.innerHTML = pagedItems.map(item => {
@@ -366,7 +367,7 @@ export function renderContextDevSection(container, portalData, activeTab = 'all'
     });
   });
 
-  // 9. Render Pagination Controls (10 per page)
+  // 9. Render Pagination Controls (10 per page, compact Infosys style)
   if (!paginationEl) {
     paginationEl = document.createElement('div');
     paginationEl.id = 'context-dev-pagination';
@@ -374,35 +375,15 @@ export function renderContextDevSection(container, portalData, activeTab = 'all'
     container.insertAdjacentElement('afterend', paginationEl);
   }
 
-  if (totalPages <= 1) {
-    paginationEl.innerHTML = totalItems > 0
-      ? `<span class="ctx-page-info">Showing all ${totalItems} active opening${totalItems === 1 ? '' : 's'}</span>`
-      : '';
-    return;
-  }
-
-  const endIdx = Math.min(startIdx + CTX_PAGE_SIZE, totalItems);
-  let pagesHtml = '';
-  for (let p = 1; p <= totalPages; p++) {
-    pagesHtml += `<button type="button" class="ctx-page-btn ${p === currentCtxPage ? 'is-active' : ''}" data-ctx-page="${p}">${p}</button>`;
-  }
-
-  paginationEl.innerHTML = `
-    <span class="ctx-page-info">Showing ${startIdx + 1}–${endIdx} of ${totalItems} openings</span>
-    <div class="ctx-page-buttons">
-      <button type="button" class="ctx-page-btn" data-ctx-page="${currentCtxPage - 1}" ${currentCtxPage <= 1 ? 'disabled' : ''}>&larr; Prev</button>
-      ${pagesHtml}
-      <button type="button" class="ctx-page-btn" data-ctx-page="${currentCtxPage + 1}" ${currentCtxPage >= totalPages ? 'disabled' : ''}>Next &rarr;</button>
-    </div>
-  `;
-
-  paginationEl.querySelectorAll('.ctx-page-btn[data-ctx-page]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const targetPage = parseInt(btn.getAttribute('data-ctx-page'), 10);
-      if (!targetPage || targetPage < 1 || targetPage > totalPages || targetPage === currentCtxPage) return;
+  renderCompactPager(paginationEl, {
+    page: currentCtxPage,
+    limit: pageSize,
+    total: totalItems,
+    totalPages,
+    onPageChange: (targetPage) => {
       currentCtxPage = targetPage;
       renderContextDevSection(container, portalData, activeTab, searchQuery);
       document.getElementById('context-dev-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+    }
   });
 }

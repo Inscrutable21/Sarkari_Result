@@ -94,3 +94,39 @@ export function calculateDaysLeft(lastDateStr) {
   const diffMs = deadline.getTime() - now.getTime();
   return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 }
+
+
+/**
+ * Renders a compact Infosys-style pager: "<  1 - 10 of 314  >"
+ */
+export function renderCompactPager(el, { page = 1, limit = 10, total = 0, totalPages = 1, onPageChange }) {
+  if (!el) return;
+  if (!total) {
+    el.innerHTML = '';
+    return;
+  }
+  const safePage = Math.max(1, Math.min(page, totalPages));
+  const start = (safePage - 1) * limit + 1;
+  const end = Math.min(safePage * limit, total);
+
+  el.innerHTML = `
+    <div class="compact-pager" role="navigation" aria-label="Pagination">
+      <button type="button" class="compact-pager-btn" data-target-page="${safePage - 1}" ${safePage <= 1 ? 'disabled' : ''} aria-label="Previous page">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <span class="compact-pager-label">${start} - ${end} of ${total}</span>
+      <button type="button" class="compact-pager-btn" data-target-page="${safePage + 1}" ${safePage >= totalPages ? 'disabled' : ''} aria-label="Next page">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+  `;
+
+  el.querySelectorAll('.compact-pager-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = parseInt(btn.getAttribute('data-target-page'), 10);
+      if (target >= 1 && target <= totalPages && target !== safePage && typeof onPageChange === 'function') {
+        onPageChange(target);
+      }
+    });
+  });
+}

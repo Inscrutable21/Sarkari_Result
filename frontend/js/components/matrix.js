@@ -4,7 +4,11 @@
  */
 
 import { state, filterItems } from '../state.js';
-import { escapeHtml, getSectorIcon } from './utils.js';
+import { escapeHtml, getSectorIcon, renderCompactPager } from './utils.js';
+
+const MATRIX_PAGE_SIZE = 10;
+const matrixPages = { results: 1, admitCards: 1, latestJobs: 1 };
+let lastMatrixFilterHash = '';
 
 /**
  * Renders an item card inside a Matrix column (Results, Admit Cards, Latest Jobs)
@@ -110,6 +114,14 @@ export function createMatrixItemHtml(item) {
  * @param {Object} data - Portal dataset containing results, admitCards, latestJobs
  */
 export function renderMatrix(resultsContainer, admitCardsContainer, jobsContainer, data) {
+  const filterHash = JSON.stringify(state.filters);
+  if (filterHash !== lastMatrixFilterHash) {
+    matrixPages.results = 1;
+    matrixPages.admitCards = 1;
+    matrixPages.latestJobs = 1;
+    lastMatrixFilterHash = filterHash;
+  }
+
   const filteredResults = filterItems(data.results);
   const filteredAdmit = filterItems(data.admitCards);
   const filteredJobs = filterItems(data.latestJobs);
@@ -132,21 +144,41 @@ export function renderMatrix(resultsContainer, admitCardsContainer, jobsContaine
   if (tabAdmit) tabAdmit.innerHTML = `Admit Cards <span class="tab-badge">${filteredAdmit.length}</span>`;
   if (tabResults) tabResults.innerHTML = `Results <span class="tab-badge">${filteredResults.length}</span>`;
 
-  if (resultsContainer) {
-    resultsContainer.innerHTML = filteredResults.length > 0
-      ? filteredResults.map(createMatrixItemHtml).join('')
-      : '<div class="empty-state"><p>No results found</p></div>';
-  }
+  const renderCol = (container, items, key, emptyMsg, colId) => {
+    if (!container) return;
+    const total = items.length;
+    const totalPages = Math.max(1, Math.ceil(total / MATRIX_PAGE_SIZE));
+    if (matrixPages[key] > totalPages) matrixPages[key] = totalPages;
+    if (matrixPages[key] < 1) matrixPages[key] = 1;
+    const page = matrixPages[key];
+    const start = (page - 1) * MATRIX_PAGE_SIZE;
+    const paged = items.slice(start, start + MATRIX_PAGE_SIZE);
 
-  if (admitCardsContainer) {
-    admitCardsContainer.innerHTML = filteredAdmit.length > 0
-      ? filteredAdmit.map(createMatrixItemHtml).join('')
-      : '<div class="empty-state"><p>No admit cards found</p></div>';
-  }
+    container.innerHTML = paged.length > 0
+      ? paged.map(createMatrixItemHtml).join('')
+      : `<div class="empty-state"><p>${emptyMsg}</p></div>`;
 
-  if (jobsContainer) {
-    jobsContainer.innerHTML = filteredJobs.length > 0
-      ? filteredJobs.map(createMatrixItemHtml).join('')
-      : '<div class="empty-state"><p>No latest jobs found</p></div>';
-  }
+    let pagerEl = document.getElementById(`matrix-pager-${key}`);
+    if (!pagerEl) {
+      pagerEl = document.createElement('div');
+      pagerEl.id = `matrix-pager-${key}`;
+      pagerEl.className = 'matrix-pager-wrap';
+      container.insertAdjacentElement('afterend', pagerEl);
+    }
+    renderCompactPager(pagerEl, {
+      page,
+      limit: MATRIX_PAGE_SIZE,
+      total,
+      totalPages,
+      onPageChange: (nextPage) => {
+        matrixPages[key] = nextPage;
+        renderCol(container, items, key, emptyMsg, colId);
+        document.getElementById(colId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  };
+
+  renderCol(resultsContainer, filteredResults, 'results', 'No results found', 'matrix-col-results');
+  renderCol(admitCardsContainer, filteredAdmit, 'admitCards', 'No admit cards found', 'matrix-col-admitcards');
+  renderCol(jobsContainer, filteredJobs, 'latestJobs', 'No latest jobs found', 'matrix-col-latestjobs');
 }
