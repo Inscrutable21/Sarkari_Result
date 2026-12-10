@@ -177,18 +177,7 @@
 <body>
   <!-- Top Announcement Bar Component -->
   <!-- Component: Top Announcement & Live Breaking News Ticker -->
-<div class="top-announcement-bar">
-  <div class="container top-bar-inner">
-    <div class="ticker-wrapper">
-      <div id="ticker-content" class="ticker-content">
-        <span class="ticker-item">Loading latest government recruitment notifications...</span>
-      </div>
-    </div>
-  </div>
-</div>
-
   <!-- Main Site Header & Navigation Component -->
-  <!-- Component: Site Navigation Header -->
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/" aria-label="Sarkari Hith home">
@@ -197,21 +186,20 @@
           <span class="brand-sarkari">Sarkari</span>
           <span class="brand-hith">Hith</span>
         </div>
-        <span class="brand-tagline">Latest Jobs &bull; Results &bull; A Brighter Tomorrow</span>
+        <span class="brand-tagline">Latest Jobs &bull; Results &bull; Admit Cards</span>
       </div>
     </a>
 
     <!-- Center Navigation Links -->
     <nav class="header-nav" aria-label="Main Navigation">
       <a href="#home" class="nav-link-item is-active"><span>Home</span></a>
-      <a href="#context-dev-section" class="nav-link-item"><span class="header-ctx-badge">New</span><span>Institutes &amp; PSUs</span></a>
-      <a href="#special-openings-section" class="nav-link-item"><span>Latest Jobs</span></a>
+      <a href="#matrix-col-latestjobs" class="nav-link-item"><span>Latest Jobs</span></a>
+      <a href="#matrix-col-admitcards" class="nav-link-item"><span>Admit Cards</span></a>
       <a href="#matrix-col-results" class="nav-link-item"><span>Results</span></a>
-      <a href="#matrix-col-admitcards" class="nav-link-item"><span>Admit Card</span></a>
-      <a href="#secondary-services" class="nav-link-item nav-tab-link" data-tab-target="answerKeys"><span>Answer Key</span></a>
       <a href="#secondary-services" class="nav-link-item nav-tab-link" data-tab-target="syllabus"><span>Syllabus</span></a>
+      <a href="#secondary-services" class="nav-link-item nav-tab-link" data-tab-target="answerKeys"><span>Answer Keys</span></a>
+      <a href="#special-openings-section" class="nav-link-item"><span>Fellowships &amp; PSUs</span></a>
       <a href="/study" class="nav-link-item"><span class="header-ctx-badge">3D</span><span>Study Books</span></a>
-      <a href="/contact" class="nav-link-item"><span>Contact</span></a>
     </nav>
 
     <div class="header-actions">
@@ -224,299 +212,55 @@
 </header>
 
   <main class="container">
-    <!-- Hero Banner Component -->
-    <!-- Component: Hero Banner Section -->
-<section id="home" class="mockup-hero-section" aria-label="Hero Introduction">
-  <div class="mockup-hero-grid">
-    <!-- Left Column: Typography, Search, Tags -->
-    <div class="hero-left-col">
-      <span class="hero-kicker">YOUR TRUSTED GOVERNMENT JOB PORTAL</span>
-      <h1 class="mockup-hero-title">
-        <span class="title-orange">GOVERNMENT</span> <span class="doodle-star">&#10022;</span><br>
-        <span class="title-dark">JOBS THAT MOVE</span><br>
-        <span class="title-orange">YOUR FUTURE</span><br>
-        <span class="title-dark">
-          FORWARD
-          <span class="doodle-squiggle-wrap">
-            <svg class="doodle-squiggle" width="130" height="22" viewBox="0 0 130 22" fill="none">
-              <path d="M4 14 C 22 4, 38 22, 56 14 C 72 6, 88 22, 106 14 C 118 8, 124 18, 126 14" stroke="#ea580c" stroke-width="3.5" stroke-linecap="round"/>
-            </svg>
-          </span>
-        </span>
-      </h1>
+    <!-- Centered Hero Banner (Matches Target Structure) -->
+<section id="home" class="mockup-hero-section mockup-hero-centered" aria-label="Hero Introduction">
+  <div class="hero-centered-inner">
+    <h1 class="mockup-hero-title">
+      <span class="title-dark">GOVERNMENT JOBS THAT MOVE</span><br>
+      <span class="title-orange">YOUR FUTURE FORWARD</span>
+    </h1>
 
-      <p class="hero-lead-text">
-        Get latest government jobs, results, admit cards, syllabus and exam updates &mdash; all in one place.
-      </p>
+    <p class="hero-lead-text">
+      Verified Central &amp; State Government Jobs, Admit Cards &amp; Real-Time Exam Results
+    </p>
 
-      <!-- Search Bar Pill with Orange Button -->
-      <div class="mockup-search-container">
-        <div class="mockup-search-pill">
-          <svg class="mockup-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    <!-- Centered Unified Search Bar -->
+    <div class="mockup-search-container">
+      <div class="mockup-search-pill">
+        <svg class="mockup-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="search-input" class="mockup-search-input"
+          placeholder="Search jobs, exams, admit cards, or government departments..." autocomplete="off">
+        <button id="search-clear-btn" class="search-clear-btn" aria-label="Clear search" style="display: none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
-          <input type="text" id="search-input" class="mockup-search-input"
-            placeholder="Search jobs, exams, or keywords (e.g. SSC, UPSC, Delhi Police)" autocomplete="off">
-          <button id="search-clear-btn" class="search-clear-btn" aria-label="Clear search" style="display: none;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-          <button id="hero-search-btn" class="mockup-search-btn" type="button">
-            <span>Search</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Quick Category Tags Row -->
-      <div class="mockup-hero-tags" role="tablist" aria-label="Quick Tags">
-        <button type="button" class="hero-pill-tag tag-peach quick-tag-pill" data-query="SSC">SSC</button>
-        <button type="button" class="hero-pill-tag tag-rose quick-tag-pill" data-query="UPSC">UPSC</button>
-        <button type="button" class="hero-pill-tag tag-amber quick-tag-pill" data-query="Railway">Railway</button>
-        <button type="button" class="hero-pill-tag tag-lavender quick-tag-pill" data-query="Bank">Banking</button>
-        <button type="button" class="hero-pill-tag tag-blue quick-tag-pill" data-query="Police">Police</button>
-        <button type="button" class="hero-pill-tag tag-purple quick-tag-pill" data-query="Teacher">Teaching</button>
-        <button type="button" class="hero-pill-tag tag-sand quick-tag-pill" data-query="Defence">Defence</button>
+        </button>
+        <button id="hero-search-btn" class="mockup-search-btn" type="button">
+          <span>Search</span>
+        </button>
       </div>
     </div>
 
-    <!-- Right Column: Landmark Arch + Floating Quick Cards -->
-    <div class="hero-right-col">
-      <div class="hero-blob-backdrop" aria-hidden="true"></div>
-
-      <!-- Landmark Arch Frame -->
-      <div class="landmark-arch-frame">
-        <img src="/assets/images/rashtrapati_bhavan_hero.jpg" alt="Rashtrapati Bhavan with Indian National Flag" class="landmark-arch-img" width="1200" height="896" fetchpriority="high" decoding="async">
-      </div>
-
-      <!-- Floating Quick Cards -->
-      <a href="#special-openings-section" class="hero-floating-card card-top-left">
-        <div class="floating-card-icon icon-orange">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-          </svg>
-        </div>
-        <div class="floating-card-text">
-          <span class="floating-card-title">Latest Jobs</span>
-          <span class="floating-card-desc">New opportunities every day</span>
-        </div>
-        <span class="floating-card-arrow">&rarr;</span>
-      </a>
-
-      <a href="#matrix-col-results" class="hero-floating-card card-top-right">
-        <div class="floating-card-icon icon-pink">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="18" y1="20" x2="18" y2="10"></line>
-            <line x1="12" y1="20" x2="12" y2="4"></line>
-            <line x1="6" y1="20" x2="6" y2="14"></line>
-          </svg>
-        </div>
-        <div class="floating-card-text">
-          <span class="floating-card-title">Results</span>
-          <span class="floating-card-desc">Check your latest results</span>
-        </div>
-        <span class="floating-card-arrow">&rarr;</span>
-      </a>
-
-      <a href="#matrix-col-admitcards" class="hero-floating-card card-bottom-left">
-        <div class="floating-card-icon icon-coral">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-        </div>
-        <div class="floating-card-text">
-          <span class="floating-card-title">Admit Cards</span>
-          <span class="floating-card-desc">Download hall tickets easily</span>
-        </div>
-        <span class="floating-card-arrow">&rarr;</span>
-      </a>
-
-      <a href="#secondary-services" class="hero-floating-card card-bottom-right" data-tab-target="syllabus">
-        <div class="floating-card-icon icon-magenta">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-          </svg>
-        </div>
-        <div class="floating-card-text">
-          <span class="floating-card-title">Syllabus</span>
-          <span class="floating-card-desc">Get exam syllabus and pattern</span>
-        </div>
-        <span class="floating-card-arrow">&rarr;</span>
-      </a>
+    <!-- Quick Filter Chips Row -->
+    <div class="mockup-hero-tags" role="tablist" aria-label="Quick Tags">
+      <span class="hero-filter-label">Filters By:</span>
+      <button type="button" class="hero-pill-tag tag-peach quick-tag-pill" data-query="SSC">SSC</button>
+      <button type="button" class="hero-pill-tag tag-rose quick-tag-pill" data-query="UPSC">UPSC</button>
+      <button type="button" class="hero-pill-tag tag-amber quick-tag-pill" data-query="Railway">Railway</button>
+      <button type="button" class="hero-pill-tag tag-lavender quick-tag-pill" data-query="Bank">Banking</button>
+      <button type="button" class="hero-pill-tag tag-blue quick-tag-pill" data-query="Police">Police</button>
+      <a href="#secondary-services" class="hero-pill-tag tag-sand nav-tab-link" data-tab-target="syllabus">Syllabus</a>
+      <a href="#secondary-services" class="hero-pill-tag tag-purple nav-tab-link" data-tab-target="answerKeys">Answer Keys</a>
+      <a href="/study" class="hero-pill-tag tag-peach">3D Study Books</a>
     </div>
   </div>
 </section>
 
-    <!-- Top Sections Quick Navigation Component -->
-    <!-- Component: Top Sections Quick Navigation Grid -->
-<section class="top-sections-block" aria-labelledby="top-sections-heading">
-  <div class="section-headline-bar">
-    <div>
-      <span class="headline-kicker">TOP SECTIONS</span>
-      <h2 id="top-sections-heading" class="headline-title">
-        Everything You Need for Your <span class="hl-orange">Sarkari Exam</span> Journey
-      </h2>
-    </div>
-    <div class="headline-side-desc">
-      <span>Quick access to the most important sections, updated regularly for your convenience.</span>
-      <a href="#matrix-col-latestjobs" class="headline-link">Explore All &rarr;</a>
-    </div>
-  </div>
-
-  <div class="four-cards-grid">
-    <a href="#matrix-col-latestjobs" class="quick-pillar-card">
-      <div class="pillar-card-icon icon-orange">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-          <polyline points="14 2 14 8 20 8"></polyline>
-          <line x1="16" y1="13" x2="8" y2="13"></line>
-          <line x1="16" y1="17" x2="8" y2="17"></line>
-        </svg>
-      </div>
-      <div class="pillar-card-text">
-        <h3 class="pillar-card-title">Latest Jobs</h3>
-        <p class="pillar-card-desc">Find new government job notifications</p>
-      </div>
-      <span class="pillar-card-arrow">&rarr;</span>
-    </a>
-
-    <a href="#matrix-col-results" class="quick-pillar-card">
-      <div class="pillar-card-icon icon-pink">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="18" y1="20" x2="18" y2="10"></line>
-          <line x1="12" y1="20" x2="12" y2="4"></line>
-          <line x1="6" y1="20" x2="6" y2="14"></line>
-        </svg>
-      </div>
-      <div class="pillar-card-text">
-        <h3 class="pillar-card-title">Results</h3>
-        <p class="pillar-card-desc">Check and download your results</p>
-      </div>
-      <span class="pillar-card-arrow">&rarr;</span>
-    </a>
-
-    <a href="#matrix-col-admitcards" class="quick-pillar-card">
-      <div class="pillar-card-icon icon-coral">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-          <line x1="16" y1="2" x2="16" y2="6"></line>
-          <line x1="8" y1="2" x2="8" y2="6"></line>
-          <line x1="3" y1="10" x2="21" y2="10"></line>
-        </svg>
-      </div>
-      <div class="pillar-card-text">
-        <h3 class="pillar-card-title">Admit Cards</h3>
-        <p class="pillar-card-desc">Get your hall tickets and exam details</p>
-      </div>
-      <span class="pillar-card-arrow">&rarr;</span>
-    </a>
-
-    <a href="#secondary-services" class="quick-pillar-card" data-tab-target="syllabus">
-      <div class="pillar-card-icon icon-magenta">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-        </svg>
-      </div>
-      <div class="pillar-card-text">
-        <h3 class="pillar-card-title">Syllabus</h3>
-        <p class="pillar-card-desc">Download syllabus, exam pattern and more</p>
-      </div>
-      <span class="pillar-card-arrow">&rarr;</span>
-    </a>
-  </div>
-</section>
-
-    <!-- Multi-Dimensional Filter Controls Component -->
-    <!-- Component: Category Browser & Multi-Dimensional Filter Controls -->
-<section class="browse-categories-section" aria-labelledby="browse-heading">
-  <div class="section-headline-bar">
-    <div>
-      <span class="headline-kicker">BROWSE BY CATEGORY</span>
-      <h2 id="browse-heading" class="headline-title">Find Jobs Your Way</h2>
-    </div>
-    <div class="headline-side-desc">
-      <span>Explore government jobs and exam updates as per your preference.</span>
-    </div>
-  </div>
-
-  <div class="four-cards-grid">
-    <a href="#sector-chips-container" class="quick-pillar-card" data-filter-scroll="qualification">
-      <div class="pillar-card-icon icon-orange">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
-          <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
-        </svg>
-      </div>
-      <div class="pillar-card-text">
-        <h3 class="pillar-card-title">By Qualification</h3>
-        <p class="pillar-card-desc">10th, 12th, Graduation, Post Graduation and more</p>
-      </div>
-      <span class="pillar-card-arrow">&rarr;</span>
-    </a>
-
-    <a href="#sector-chips-container" class="quick-pillar-card" data-filter-scroll="state">
-      <div class="pillar-card-icon icon-pink">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-          <circle cx="12" cy="10" r="3"></circle>
-        </svg>
-      </div>
-      <div class="pillar-card-text">
-        <h3 class="pillar-card-title">By State</h3>
-        <p class="pillar-card-desc">Central and State wise job notifications</p>
-      </div>
-      <span class="pillar-card-arrow">&rarr;</span>
-    </a>
-
-    <a href="#sector-chips-container" class="quick-pillar-card" data-filter-scroll="department">
-      <div class="pillar-card-icon icon-coral">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
-          <line x1="9" y1="22" x2="9" y2="2"></line>
-          <line x1="15" y1="22" x2="15" y2="2"></line>
-          <line x1="4" y1="12" x2="20" y2="12"></line>
-        </svg>
-      </div>
-      <div class="pillar-card-text">
-        <h3 class="pillar-card-title">By Department</h3>
-        <p class="pillar-card-desc">Railway, Banking, Defence, Police and more</p>
-      </div>
-      <span class="pillar-card-arrow">&rarr;</span>
-    </a>
-
-    <a href="#sector-chips-container" class="quick-pillar-card" data-filter-scroll="exam">
-      <div class="pillar-card-icon icon-magenta">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-          <polyline points="14 2 14 8 20 8"></polyline>
-          <line x1="9" y1="15" x2="15" y2="15"></line>
-        </svg>
-      </div>
-      <div class="pillar-card-text">
-        <h3 class="pillar-card-title">By Exam Type</h3>
-        <p class="pillar-card-desc">SSC, UPSC, State PSC, Teaching, and more</p>
-      </div>
-      <span class="pillar-card-arrow">&rarr;</span>
-    </a>
-  </div>
-</section>
-
-<!-- Sector Chips Horizontal Carousel -->
-<div id="sector-chips-container" class="sector-chips-scroll" role="tablist" aria-label="Category Filters">
-  <!-- Populated dynamically by components -->
-</div>
-
-<!-- Secondary Multi-Filter Bar (State, Qualification, Discipline, Reset) -->
+<!-- Secondary Multi-Filter Bar (State, Qualification, Discipline, Fee, Reset) -->
 <section class="filter-controls-bar" aria-label="Filter Controls">
   <!-- Mobile Quick Filter Toggle Bar -->
   <div class="mobile-filter-bar-header">
@@ -664,55 +408,7 @@
   </div>
 </div>
 
-<!-- Job Notification Subscription Callout Banner -->
-<div class="job-alerts-banner" role="region" aria-label="Job Alert Subscription">
-  <div class="job-alerts-banner-content">
-    <div class="job-alerts-banner-icon">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-      </svg>
-    </div>
-    <div class="job-alerts-banner-text">
-      <h3 class="job-alerts-banner-title">Never Miss a Govt Job Notification!</h3>
-      <p class="job-alerts-banner-subtitle">
-        Get instant alerts in your email inbox tailored to your exact <strong>Degree, Qualification & State</strong>
-        as soon as vacancies are released.
-      </p>
-    </div>
-  </div>
-  <button id="btn-banner-subscribe" class="btn-banner-subscribe" type="button">
-    <span>Get Free Alerts</span>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-      <polyline points="9 18 15 12 9 6"></polyline>
-    </svg>
-  </button>
-</div>
-
-    <!-- Trending Highlights Component -->
-    <!-- Component: Trending Highlights Section -->
-<section id="trending-section" class="trending-section" aria-labelledby="trending-title">
-  <div class="section-heading-row">
-    <div class="heading-title-group">
-      <h2 id="trending-title" class="trending-title-main">
-        <span>Trending Highlights</span>
-      </h2>
-      <span class="trending-subtitle">Latest and most important notifications for you</span>
-    </div>
-    <button type="button" id="btn-view-all-trending" class="view-all-trending-btn">
-      <span>View All</span>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-        <line x1="5" y1="12" x2="19" y2="12"></line>
-        <polyline points="12 5 19 12 12 19"></polyline>
-      </svg>
-    </button>
-  </div>
-  <div id="trending-container" class="trending-grid">
-    <!-- Populated dynamically by components -->
-  </div>
-</section>
-
-    <!-- Core 3-Column Sarkari Matrix Component (Results | Admit Cards | Latest Jobs) -->
+    <!-- Core 3-Column Sarkari Matrix Component (Latest Jobs | Admit Cards | Exam Results) -->
     <!-- Component: Core 3-Column Matrix (Results | Admit Cards | Latest Jobs) -->
 <!-- Mobile Matrix Column Switcher -->
 <div class="matrix-mobile-tabs" role="tablist">
@@ -721,49 +417,39 @@
   <button class="matrix-tab-btn" data-target="admitcards">Admit Cards</button>
 </div>
 
-<!-- Main Matrix Section -->
+<!-- Main Matrix Section (Latest Jobs | Admit Cards | Exam Results) -->
 <section class="matrix-section" aria-label="Main Postings Matrix">
   <div class="matrix-grid">
-    <!-- Column 1: RESULTS -->
-    <article id="matrix-col-results" class="matrix-column">
-      <div class="column-header header-results">
+    <!-- Column 1: LATEST JOBS (Orange Header) -->
+    <article id="matrix-col-latestjobs" class="matrix-column is-mobile-active">
+      <div class="column-header header-jobs">
         <div class="column-header-inner">
           <div class="column-icon-box">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="16" y1="13" x2="8" y2="13"></line>
-              <line x1="16" y1="17" x2="8" y2="17"></line>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
             </svg>
           </div>
           <div class="column-text-group">
             <div class="column-title-row">
-              <h3>Sarkari Results</h3>
-              <span id="count-results" class="column-count-badge">0</span>
+              <h3>LATEST JOBS</h3>
+              <span id="count-jobs" class="column-count-badge">0</span>
             </div>
-            <span class="column-subtitle">Sarkari exam results, scorecards &amp; cutoffs</span>
           </div>
         </div>
-        <div class="column-header-graphic graphic-results" aria-hidden="true">
-          <span class="badge-3d-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-            </svg>
-          </span>
-        </div>
+        <a href="#special-openings-section" class="matrix-view-all-link">View All &rarr;</a>
       </div>
-      <div id="matrix-results-list" class="column-items-list">
+      <div id="matrix-jobs-list" class="column-items-list">
         <!-- Populated dynamically -->
       </div>
     </article>
 
-    <!-- Column 2: ADMIT CARDS -->
+    <!-- Column 2: ADMIT CARDS (Blue Header) -->
     <article id="matrix-col-admitcards" class="matrix-column">
       <div class="column-header header-admitcards">
         <div class="column-header-inner">
           <div class="column-icon-box">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="2" y="4" width="20" height="16" rx="2"></rect>
               <circle cx="8" cy="11" r="2.5"></circle>
               <line x1="14" y1="9" x2="19" y2="9"></line>
@@ -772,59 +458,87 @@
           </div>
           <div class="column-text-group">
             <div class="column-title-row">
-              <h3>Sarkari Admit Cards</h3>
+              <h3>ADMIT CARDS</h3>
               <span id="count-admitcards" class="column-count-badge">0</span>
             </div>
-            <span class="column-subtitle">Download hall tickets &amp; exam city slips</span>
           </div>
         </div>
-        <div class="column-header-graphic graphic-admitcards" aria-hidden="true">
-          <span class="badge-3d-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-              <circle cx="9" cy="10" r="2"></circle>
-              <line x1="15" y1="8" x2="17" y2="8"></line>
-            </svg>
-          </span>
-        </div>
+        <a href="#matrix-col-admitcards" class="matrix-view-all-link">View All &rarr;</a>
       </div>
       <div id="matrix-admitcards-list" class="column-items-list">
         <!-- Populated dynamically -->
       </div>
     </article>
 
-    <!-- Column 3: LATEST JOBS -->
-    <article id="matrix-col-latestjobs" class="matrix-column is-mobile-active">
-      <div class="column-header header-jobs">
+    <!-- Column 3: EXAM RESULTS (Green Header) -->
+    <article id="matrix-col-results" class="matrix-column">
+      <div class="column-header header-results">
         <div class="column-header-inner">
           <div class="column-icon-box">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
             </svg>
           </div>
           <div class="column-text-group">
             <div class="column-title-row">
-              <h3>Top Government Jobs</h3>
-              <span id="count-jobs" class="column-count-badge">0</span>
-              <span class="column-tag-new">New</span>
+              <h3>EXAM RESULTS</h3>
+              <span id="count-results" class="column-count-badge">0</span>
             </div>
-            <span class="column-subtitle">Latest government job vacancies &amp; online forms</span>
           </div>
         </div>
-        <div class="column-header-graphic graphic-jobs" aria-hidden="true">
-          <span class="badge-3d-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-            </svg>
-          </span>
-        </div>
+        <a href="#matrix-col-results" class="matrix-view-all-link">View All &rarr;</a>
       </div>
-      <div id="matrix-jobs-list" class="column-items-list">
+      <div id="matrix-results-list" class="column-items-list">
         <!-- Populated dynamically -->
       </div>
     </article>
+  </div>
+</section>
+
+<!-- Compact Callout Strip: Research Fellowships & PSU Careers -->
+<a href="#special-openings-section" class="mockup-callout-strip" aria-label="Research Fellowships and PSU Careers">
+  <div class="callout-strip-left">
+    <div class="callout-strip-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 3h6v4l3 9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2l3-9V3z"></path>
+        <line x1="8" y1="3" x2="16" y2="3"></line>
+      </svg>
+    </div>
+    <div>
+      <strong class="callout-strip-title">Research Fellowships &amp; PSU Careers (JRF, SRF, Scientist, PhD, Maharatna &amp; Navratna PSUs)</strong>
+      <p class="callout-strip-sub">Current openings at CSIR, DRDO, ISRO, ONGC, NTPC, IISc &amp; IITs</p>
+    </div>
+  </div>
+  <span class="callout-strip-arrow">&rarr;</span>
+</a>
+
+<!-- 10th & 12th Pass Government Jobs Strip -->
+<section class="tenth-twelfth-section" aria-label="10th and 12th Pass Government Jobs">
+  <h2 class="headline-title" style="font-size: 1.15rem; margin-bottom: 0.75rem;">10th &amp; 12th Pass Government Jobs</h2>
+  <div class="tenth-twelfth-grid">
+    <button type="button" class="tenth-card quick-tag-pill" data-query="SSC">
+      <strong>SSC GD / MTS</strong>
+      <span>10th Pass Central Govt</span>
+    </button>
+    <button type="button" class="tenth-card quick-tag-pill" data-query="Post">
+      <strong>Post Office GDS</strong>
+      <span>10th Merit Based</span>
+    </button>
+    <button type="button" class="tenth-card quick-tag-pill" data-query="Police">
+      <strong>State Police</strong>
+      <span>12th Pass Constable</span>
+    </button>
+    <button type="button" class="tenth-card quick-tag-pill" data-query="Railway">
+      <strong>Railway Level-1</strong>
+      <span>10th / ITI RRB</span>
+    </button>
+    <button type="button" class="tenth-card quick-tag-pill" data-query="Apprentice">
+      <strong>PSU Apprentices</strong>
+      <span>10th / 12th / ITI</span>
+    </button>
   </div>
 </section>
 
@@ -1036,6 +750,44 @@
   </div>
 </section>
 
+<!-- Syllabus & Answer Keys 2-Card Strip -->
+<section class="syllabus-keys-strip" aria-label="Syllabus and Answer Keys Quick Access">
+  <h2 class="headline-title" style="font-size: 1.15rem; margin-bottom: 0.75rem;">Syllabus &amp; Answer Keys</h2>
+  <div class="syllabus-keys-grid">
+    <a href="#secondary-services" class="mockup-callout-strip nav-tab-link" data-tab-target="answerKeys">
+      <div class="callout-strip-left">
+        <div class="callout-strip-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+        </div>
+        <div>
+          <strong class="callout-strip-title">Latest Answer Keys</strong>
+          <p class="callout-strip-sub">Provisional &amp; final answer keys &amp; objection links</p>
+        </div>
+      </div>
+      <span class="callout-strip-arrow">&rarr;</span>
+    </a>
+
+    <a href="#secondary-services" class="mockup-callout-strip nav-tab-link" data-tab-target="syllabus">
+      <div class="callout-strip-left">
+        <div class="callout-strip-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <strong class="callout-strip-title">Official Syllabus &amp; Exam Patterns</strong>
+          <p class="callout-strip-sub">Complete indexed official syllabus &amp; 3D study books</p>
+        </div>
+      </div>
+      <span class="callout-strip-arrow">&rarr;</span>
+    </a>
+  </div>
+</section>
+
     <!-- Secondary Examination Services Component -->
     <!-- Component: Secondary Services Tabbed Grids (Answer Keys, Syllabus, Admissions, Certificates) -->
 <section class="secondary-section" id="secondary-services" aria-labelledby="secondary-heading">
@@ -1050,217 +802,6 @@
   </div>
   <div id="secondary-grid-container" class="secondary-items-grid">
     <!-- Populated dynamically by components -->
-  </div>
-</section>
-
-    <!-- Candidate Knowledge Base & SEO Guide Component -->
-    <!-- Component: Comprehensive SEO Knowledge Base & Official Government Vacancy Guide -->
-<section id="seo-guide-section" class="seo-guide-card" aria-labelledby="seo-guide-heading">
-  <header class="seo-guide-header">
-    <div class="seo-pill-tag">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="12" y1="16" x2="12" y2="12"></line>
-        <line x1="12" y1="8" x2="12.01" y2="8"></line>
-      </svg>
-      <span>Official Candidate Knowledge Base &amp; Career Guide</span>
-    </div>
-    <h2 id="seo-guide-heading" class="seo-guide-title">
-      Top Government Jobs 2026: Sarkari Result Portal &amp; Latest Government Vacancies
-    </h2>
-    <p class="seo-guide-intro">
-      Welcome to <strong>Sarkari Hith</strong> (sarkari_hith), India's leading authoritative platform dedicated to
-      helping millions of students and job seekers find verified <strong>Top Government Jobs</strong>, official
-      <strong>Sarkari Results</strong>, real-time <strong>government job vacancy</strong> notifications, admit cards,
-      and syllabus updates. Whether you are searching for Central Government recruitments (UPSC IAS, SSC CGL/CHSL/GD,
-      Railway RRB NTPC, Defence Agniveer, Banking IBPS/SBI) or State Government openings (UP Police, Bihar BPSC/BSSC,
-      Rajasthan RPSC, MPESB, Delhi DSSSB), our portal organizes official notices with instant clarity, speed, and zero
-      misinformation.
-    </p>
-  </header>
-
-  <!-- SEO Quick Links Grids -->
-  <div class="seo-quick-grid-row">
-    <div class="seo-quick-block">
-      <h3 class="seo-block-title">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-        </svg>
-        Top Government Jobs by Qualification
-      </h3>
-      <div class="seo-tags-wrap">
-        <a href="#sector-chips-container" class="seo-inline-badge" data-filter-query="10th">10th Pass Govt Jobs</a>
-        <a href="#sector-chips-container" class="seo-inline-badge" data-filter-query="12th">12th Pass Vacancies</a>
-        <a href="#sector-chips-container" class="seo-inline-badge" data-filter-query="ITI">ITI &amp; Diploma Vacancies</a>
-        <a href="#sector-chips-container" class="seo-inline-badge" data-filter-query="Graduate">Graduate Jobs (BA, BSc, BCom)</a>
-        <a href="#sector-chips-container" class="seo-inline-badge" data-filter-query="Engineering">B.Tech &amp; Engineering Jobs</a>
-        <a href="#sector-chips-container" class="seo-inline-badge" data-filter-query="Post Graduate">Post Graduate &amp; Master Degrees</a>
-        <a href="#sector-chips-container" class="seo-inline-badge" data-filter-query="Teacher">B.Ed &amp; CTET / Teaching Vacancies</a>
-      </div>
-    </div>
-
-    <div class="seo-quick-block">
-      <h3 class="seo-block-title">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
-        </svg>
-        State-Wise Government Job Vacancy
-      </h3>
-      <div class="seo-tags-wrap">
-        <a href="#filter-state" class="seo-inline-badge" data-state-query="Uttar Pradesh">Uttar Pradesh (UPPRPB, UPPSC)</a>
-        <a href="#filter-state" class="seo-inline-badge" data-state-query="Bihar">Bihar (BPSC, BSSC, CSBC Police)</a>
-        <a href="#filter-state" class="seo-inline-badge" data-state-query="Delhi">Delhi (DSSSB, High Court)</a>
-        <a href="#filter-state" class="seo-inline-badge" data-state-query="Rajasthan">Rajasthan (RSMSSB, RPSC)</a>
-        <a href="#filter-state" class="seo-inline-badge" data-state-query="Madhya Pradesh">Madhya Pradesh (MPESB, MPPSC)</a>
-        <a href="#filter-state" class="seo-inline-badge" data-state-query="Central">Central / All India Recruitments</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Editorial Content Hub Articles -->
-  <div class="seo-editorial-articles">
-    <article class="seo-article-card">
-      <h3>How to Find &amp; Apply for the Latest Government Vacancies Online</h3>
-      <p>
-        Securing a <strong>top government job</strong> requires timely tracking and strict adherence to
-        recruitment criteria. Every active <strong>government job vacancy</strong> listed on Sarkari Hith provides
-        verified details: registration opening and closing dates, category-wise application fee structure (General/OBC
-        vs. SC/ST/EWS), age criteria with relaxation norms, and educational eligibility. Aspirants can proceed
-        directly to commission application portals without third-party redirects or delays.
-      </p>
-    </article>
-    <article class="seo-article-card">
-      <h3>Sarkari Results 2026: Fast Merit Lists, Scorecards &amp; Cutoff Marks</h3>
-      <p>
-        Following written examinations and Computer Based Tests (CBT), candidates rely on our <strong>Sarkari
-        Results</strong> tracking engine to access official scorecards, category-wise cutoff marks, and provisional
-        merit lists. We cover selection lists from Staff Selection Commission (SSC CGL, CHSL, MTS, GD), Railway
-        Recruitment Boards (RRB ALP, NTPC, Group D), Banking (IBPS, SBI PO &amp; Clerk), and State Public Service
-        Commissions across all Indian states.
-      </p>
-    </article>
-    <article class="seo-article-card">
-      <h3>Downloading Sarkari Admit Cards &amp; Exam City Slips</h3>
-      <p>
-        An official hall ticket is compulsory for examination entry. In the <strong>Sarkari Admit Card</strong>
-        column, candidates receive real-time direct server download links for preliminary tests, main examinations,
-        PET/PST physical tests, and interview call letters as soon as examination authorities issue them.
-      </p>
-    </article>
-    <article class="seo-article-card">
-      <h3>Government Job Vacancy for 10th &amp; 12th Pass Candidates</h3>
-      <p>
-        Millions of candidates look for high-paying stable careers right after secondary education. We index
-        every active <strong>government job vacency</strong> and vacancy notification suitable for 10th and 12th pass
-        aspirants, including SSC GD Constable, India Post GDS, Indian Army Agniveer, State Police Constable
-        recruitment, and Railway RRB Level-1 posts.
-      </p>
-    </article>
-  </div>
-
-  <!-- Interactive FAQ Accordion Section (Rich Snippets Aligned) -->
-  <div class="seo-faq-section" aria-labelledby="faq-main-heading">
-    <h3 id="faq-main-heading" class="seo-faq-heading">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-        <circle cx="12" cy="12" r="10"></circle>
-        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-      </svg>
-      Frequently Asked Questions on Top Government Jobs &amp; Sarkari Results
-    </h3>
-    <div class="faq-accordion" id="faq-accordion">
-      <div class="faq-item">
-        <button type="button" class="faq-question" aria-expanded="false">
-          <span>What are the top government jobs to apply for in India in 2026?</span>
-          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
-        </button>
-        <div class="faq-answer">
-          <p>
-            The top government jobs in India include prestigious civil services and central departments: UPSC Civil Services (IAS, IPS, IFS), Staff Selection Commission (SSC CGL, CHSL, GD Constable, MTS), Railway Recruitment Boards (RRB NTPC, ALP, Group D), Banking (IBPS PO/Clerk, SBI PO, RBI Grade B), Defence (NDA, CDS, Agniveer), and State Police / PSC examinations across India.
-          </p>
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <button type="button" class="faq-question" aria-expanded="false">
-          <span>Where can I check official Sarkari Results 2026 and scorecards?</span>
-          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
-        </button>
-        <div class="faq-answer">
-          <p>
-            You can check verified <strong>Sarkari Results 2026</strong> directly on Sarkari Hith (sarkarihith.com). Our results matrix delivers instant direct links to CBT scorecards, category-wise cutoff marks, merit lists, and document verification schedules from official servers without redirects.
-          </p>
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <button type="button" class="faq-question" aria-expanded="false">
-          <span>How do I find and apply for the latest government job vacancy online?</span>
-          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
-        </button>
-        <div class="faq-answer">
-          <p>
-            Navigate to the 'Top Government Jobs' column on our homepage, select your qualification filter (10th/12th/Graduate/B.Tech), review opening and closing dates, and click 'Apply Online' on the notification card to reach the commission's official registration form.
-          </p>
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <button type="button" class="faq-question" aria-expanded="false">
-          <span>Which government jobs have vacancies for 10th pass and 12th pass applicants?</span>
-          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
-        </button>
-        <div class="faq-answer">
-          <p>
-            Major recruitments open for 10th and 12th pass candidates include SSC GD Constable, SSC MTS, Railway RRB Group D, Indian Army Agniveer, Indian Navy Sailor, State Police Constables (e.g. UP Police, Bihar Police), and India Post Gramin Dak Sevak (GDS).
-          </p>
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <button type="button" class="faq-question" aria-expanded="false">
-          <span>How can I get free alerts for government job vacancies and deadline reminders?</span>
-          <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
-        </button>
-        <div class="faq-answer">
-          <p>
-            You can activate free verified job alerts on Sarkari Hith by clicking 'Email Alerts' on the top navigation bar, choosing your educational qualification and preferred department, and entering your email address. You will receive customized notifications and daily application deadline countdowns.
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Semantic Long-Tail Keyword Hub -->
-  <div class="seo-keyword-hub">
-    <h4 class="seo-keyword-hub-title">Popular Searches &amp; Trending Government Job Topics</h4>
-    <div class="seo-keyword-cloud">
-      <a href="#sector-chips-container" class="seo-kw-chip" data-filter-query="Top">Top Government Job 2026</a>
-      <a href="#sector-chips-container" class="seo-kw-chip" data-filter-query="Sarkari">Sarkari Results 2026</a>
-      <a href="#sector-chips-container" class="seo-kw-chip" data-filter-query="Vacancy">Government Job Vacancy</a>
-      <a href="#sector-chips-container" class="seo-kw-chip" data-filter-query="10th">10th Pass Govt Job</a>
-      <a href="#sector-chips-container" class="seo-kw-chip" data-filter-query="12th">12th Pass Vacancy</a>
-      <a href="#sector-chips-container" class="seo-kw-chip" data-filter-query="SSC">SSC CGL Online Form</a>
-      <a href="#sector-chips-container" class="seo-kw-chip" data-filter-query="Railway">Railway RRB Recruitment</a>
-      <a href="#sector-chips-container" class="seo-kw-chip" data-filter-query="Bank">Bank PO &amp; Clerk Exam</a>
-      <a href="#sector-chips-container" class="seo-kw-chip" data-filter-query="UPSC">UPSC Civil Services Exam</a>
-      <a href="#sector-chips-container" class="seo-kw-chip" data-filter-query="Police">Police Bharti 2026</a>
-      <a href="#sector-chips-container" class="seo-kw-chip" data-filter-query="Defence">Defence Agniveer Bharti</a>
-      <a href="#sector-chips-container" class="seo-kw-chip" data-filter-query="Teacher">Teaching &amp; TET Vacancy</a>
-      <a href="#sector-chips-container" class="seo-kw-chip" data-filter-query="Admit">Admit Card Download</a>
-      <a href="#sector-chips-container" class="seo-kw-chip" data-filter-query="Answer">Answer Key &amp; Cutoff Marks</a>
-    </div>
   </div>
 </section>
 

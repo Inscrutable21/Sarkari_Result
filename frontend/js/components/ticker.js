@@ -16,7 +16,8 @@ export function renderTicker(container, items) {
   const html = items.map(item => {
     const isExternal = item.link && item.link.startsWith('http');
     const relAttr = isExternal ? 'rel="nofollow noopener"' : '';
-    const linkText = item.text && item.text.trim() ? escapeHtml(item.text) : 'Important Recruitment Announcement';
+    const rawText = (item.text || item.title || item.what || '').trim();
+    const linkText = rawText ? escapeHtml(rawText) : 'Important Recruitment Announcement';
     return `
       <span class="ticker-item">
         <span class="ticker-badge">${escapeHtml(item.badge || 'UPDATE')}</span>
