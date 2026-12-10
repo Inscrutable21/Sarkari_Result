@@ -143,20 +143,72 @@ function findItemById(id) {
 }
 
 /**
+ * Lazy-loading state for below-the-fold sections (IntersectionObserver)
+ */
+const lazySections = {
+  contextDev: !('IntersectionObserver' in window),
+  radar: !('IntersectionObserver' in window),
+  secondary: !('IntersectionObserver' in window)
+};
+let lazyObserver = null;
+
+function initLazySections() {
+  if (!('IntersectionObserver' in window) || lazyObserver) return;
+  lazyObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const id = entry.target.id;
+      if (id === 'context-dev-section' && !lazySections.contextDev) {
+        lazySections.contextDev = true;
+        const grid = document.getElementById('context-dev-grid');
+        if (grid && (state.data.latestJobs?.length || state.data.trending?.length)) {
+          renderContextDevSection(grid, state.data, contextActiveTab, contextSearchQuery);
+        }
+      } else if (id === 'special-openings-section' && !lazySections.radar) {
+        lazySections.radar = true;
+        const tbody = document.getElementById('radar-table-body');
+        if (tbody && (state.data.latestJobs?.length || state.data.admissions?.length)) {
+          renderRadarTable(tbody, state.data, radarActiveTab, radarSearchQuery);
+        }
+      } else if (id === 'secondary-services' && !lazySections.secondary) {
+        lazySections.secondary = true;
+        const secondaryMap = {
+          answerKeys: state.data.answerKeys,
+          syllabus: state.data.syllabus,
+          admissions: state.data.admissions,
+          certificates: state.data.certificates
+        };
+        if (secondaryGridContainer && state.data[state.activeSecondaryTab]?.length) {
+          renderSecondaryGrid(secondaryGridContainer, secondaryMap[state.activeSecondaryTab] || []);
+        }
+      }
+      lazyObserver.unobserve(entry.target);
+    }
+  }, { rootMargin: '250px 0px' });
+
+  ['context-dev-section', 'special-openings-section', 'secondary-services'].forEach(secId => {
+    const el = document.getElementById(secId);
+    if (el) lazyObserver.observe(el);
+  });
+}
+
+/**
  * Re-renders all views whenever state changes
  */
 function renderAll() {
   renderTrendingGrid(trendingContainer, state.data.trending);
   renderMatrix(resultsContainer, admitCardsContainer, jobsContainer, state.data);
 
-  // Render secondary active tab
-  const secondaryMap = {
-    answerKeys: state.data.answerKeys,
-    syllabus: state.data.syllabus,
-    admissions: state.data.admissions,
-    certificates: state.data.certificates
-  };
-  renderSecondaryGrid(secondaryGridContainer, secondaryMap[state.activeSecondaryTab] || []);
+  // Render secondary active tab (lazy-loaded when scrolled into view)
+  if (lazySections.secondary) {
+    const secondaryMap = {
+      answerKeys: state.data.answerKeys,
+      syllabus: state.data.syllabus,
+      admissions: state.data.admissions,
+      certificates: state.data.certificates
+    };
+    renderSecondaryGrid(secondaryGridContainer, secondaryMap[state.activeSecondaryTab] || []);
+  }
 
   // Update sector chips active state
   renderSectorChips(sectorChipsContainer, state.categories.sectors || [], state.filters.sector);
@@ -175,15 +227,15 @@ function renderAll() {
   // Update mobile filter badges and state indicators
   updateMobileFilterUI();
 
-  // Render dedicated Sarkari Radar table
+  // Render dedicated Sarkari Radar table (lazy-loaded when scrolled into view)
   const radarTableBody = document.getElementById('radar-table-body');
-  if (radarTableBody) {
+  if (radarTableBody && lazySections.radar) {
     renderRadarTable(radarTableBody, state.data, radarActiveTab, radarSearchQuery);
   }
 
-  // Render dedicated Context.dev section
+  // Render dedicated Context.dev section (lazy-loaded when scrolled into view)
   const contextDevGrid = document.getElementById('context-dev-grid');
-  if (contextDevGrid) {
+  if (contextDevGrid && lazySections.contextDev) {
     renderContextDevSection(contextDevGrid, state.data, contextActiveTab, contextSearchQuery);
   }
 }
@@ -379,6 +431,7 @@ function handleOpenAlertsModal() {
  */
 async function loadPortalData(retryCount = 0) {
   if (retryCount === 0) {
+    initLazySections();
     renderJobsLoader(jobsContainer, { type: 'list', rows: 5, label: 'Loading latest jobs...' });
     renderJobsLoader(admitCardsContainer, { type: 'list', rows: 5, label: 'Loading admit cards...' });
     renderJobsLoader(resultsContainer, { type: 'list', rows: 5, label: 'Loading exam results...' });
