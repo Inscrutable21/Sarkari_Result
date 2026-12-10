@@ -4,7 +4,7 @@
  */
 
 import { state, filterItems } from '../state.js';
-import { escapeHtml, safeLink, renderCompactPager } from './utils.js';
+import { escapeHtml, safeLink, renderCompactPager, renderJobsLoader } from './utils.js';
 import { fetchSecondaryPage } from '../api.js';
 
 const SECONDARY_PAGE_SIZE = 10;
@@ -74,6 +74,7 @@ export function renderSecondaryGrid(container, items) {
   const handleSecPageChange = async (targetPage) => {
     const reqId = ++secondaryRequestSeq;
     currentSecondaryPage = targetPage;
+    renderJobsLoader(container, { type: 'grid', rows: 4, label: `Loading page ${targetPage}...` });
     try {
       const res = await fetchSecondaryPage({
         tab: state.activeSecondaryTab,

@@ -3,7 +3,7 @@
  * Displays categorized recruitment listings (Research, PSU, Central, State, Internships) with quick tabs and instant search.
  */
 
-import { escapeHtml, safeLink, renderCompactPager } from './utils.js';
+import { escapeHtml, safeLink, renderCompactPager, renderJobsLoader } from './utils.js';
 import { fetchRadarJobs } from '../api.js';
 
 const RADAR_PAGE_SIZE = 10;
@@ -291,6 +291,7 @@ export function renderRadarTable(container, portalData, activeTab = 'all', searc
   const handleRadarPageChange = async (targetPage) => {
     const reqId = ++radarRequestSeq;
     currentRadarPage = targetPage;
+    renderJobsLoader(container, { type: 'table', rows: 5, label: `Loading page ${targetPage}...` });
     try {
       const res = await fetchRadarJobs({ tab: activeTab, q: searchQuery, page: targetPage, limit: RADAR_PAGE_SIZE });
       if (reqId === radarRequestSeq && res?.success && Array.isArray(res.data)) {

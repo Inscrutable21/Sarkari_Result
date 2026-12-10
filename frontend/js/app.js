@@ -26,6 +26,7 @@ import {
 import {
   safeLink,
   escapeHtml,
+  renderJobsLoader,
   renderTicker,
   renderSectorChips,
   populateDropdowns,
@@ -377,6 +378,14 @@ function handleOpenAlertsModal() {
  * Initializes Portal Data from Backend
  */
 async function loadPortalData(retryCount = 0) {
+  if (retryCount === 0) {
+    renderJobsLoader(jobsContainer, { type: 'list', rows: 5, label: 'Loading latest jobs...' });
+    renderJobsLoader(admitCardsContainer, { type: 'list', rows: 5, label: 'Loading admit cards...' });
+    renderJobsLoader(resultsContainer, { type: 'list', rows: 5, label: 'Loading exam results...' });
+    renderJobsLoader(document.getElementById('radar-table-body'), { type: 'table', rows: 5, label: 'Loading openings...' });
+    renderJobsLoader(document.getElementById('context-dev-grid'), { type: 'grid', rows: 4, label: 'Loading research & PSU openings...' });
+    renderJobsLoader(secondaryGridContainer, { type: 'grid', rows: 4, label: 'Loading exam services...' });
+  }
   try {
     const [allResult, catResult] = await Promise.all([
       fetchAllData(),

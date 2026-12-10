@@ -130,3 +130,32 @@ export function renderCompactPager(el, { page = 1, limit = 10, total = 0, totalP
     });
   });
 }
+
+
+/**
+ * Renders a loading spinner + shimmer skeleton inside any jobs container
+ */
+export function renderJobsLoader(container, { type = 'list', rows = 5, label = 'Loading latest jobs...' } = {}) {
+  if (!container) return;
+  const header = `
+    <div class="jobs-loader-header" role="status" aria-live="polite">
+      <span class="jobs-spinner" aria-hidden="true"></span>
+      <span>${escapeHtml(label)}</span>
+    </div>
+  `;
+
+  if (type === 'table') {
+    const skeletons = Array.from({ length: rows }, () => '<div class="jobs-skeleton-row"></div>').join('');
+    container.innerHTML = `<tr><td colspan="6"><div class="jobs-loader-wrap">${header}${skeletons}</div></td></tr>`;
+    return;
+  }
+
+  if (type === 'grid') {
+    const cards = Array.from({ length: Math.min(rows, 4) }, () => '<div class="jobs-skeleton-card"></div>').join('');
+    container.innerHTML = `<div style="grid-column: 1 / -1;">${header}</div>${cards}`;
+    return;
+  }
+
+  const skeletons = Array.from({ length: rows }, () => '<div class="jobs-skeleton-row"></div>').join('');
+  container.innerHTML = `<div class="jobs-loader-wrap">${header}${skeletons}</div>`;
+}

@@ -4161,3 +4161,53 @@ ol.modal-detail-points { list-style: decimal; }
   background: #ffffff;
   border-radius: 0 0 12px 12px;
 }
+
+
+/* Jobs Loading Spinner & Shimmer Skeletons */
+.jobs-loader-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1rem;
+  width: 100%;
+}
+.jobs-loader-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0;
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.jobs-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(234, 88, 12, 0.2);
+  border-top-color: #ea580c;
+  border-radius: 50%;
+  animation: jobsSpin 0.75s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes jobsSpin {
+  to { transform: rotate(360deg); }
+}
+.jobs-skeleton-row {
+  height: 54px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: jobsShimmer 1.3s ease-in-out infinite;
+}
+.jobs-skeleton-card {
+  height: 140px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: jobsShimmer 1.3s ease-in-out infinite;
+}
+@keyframes jobsShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
