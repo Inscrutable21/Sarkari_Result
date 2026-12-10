@@ -1573,3 +1573,110 @@ object {
     justify-content: flex-end;
   }
 }
+
+
+/* Job Detail Modal Mobile Responsiveness Fixes */
+@media (max-width: 640px) {
+  #item-detail-modal .modal-dialog {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 16px 16px 0 0 !important;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #item-detail-modal .modal-header {
+    padding: 0.85rem 1rem !important;
+    gap: 0.65rem;
+  }
+
+  #item-detail-modal .modal-title-group {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+
+  #item-detail-modal #modal-title {
+    font-size: 1rem !important;
+    line-height: 1.3 !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  #item-detail-modal .modal-body {
+    padding: 0.9rem !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    flex: 1 1 auto;
+  }
+
+  #item-detail-modal .job-tracker-modal-card {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.75rem !important;
+    padding: 0.85rem !important;
+  }
+
+  #item-detail-modal .btn-activate-tracking {
+    width: 100% !important;
+    justify-content: center !important;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+
+  #item-detail-modal .modal-info-box,
+  #item-detail-modal .modal-extended-details,
+  #item-detail-modal .modal-overview-fact {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  #item-detail-modal .modal-detail-points {
+    padding-left: 1.15rem !important;
+  }
+
+  #item-detail-modal .modal-detail-points li,
+  #item-detail-modal #modal-short-info {
+    font-size: 0.88rem !important;
+    line-height: 1.55 !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  #item-detail-modal #modal-vacancy-table-container,
+  #item-detail-modal #modal-additional-tables,
+  #item-detail-modal .modal-table-wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #item-detail-modal .modal-actions-row a,
+  #item-detail-modal .modal-actions-row button {
+    width: 100% !important;
+    min-height: 44px !important;
+    justify-content: center !important;
+    text-align: center !important;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 480px) {
+  #item-detail-modal .modal-overview {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.55rem !important;
+  }
+
+  #item-detail-modal .modal-info-list li {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.2rem !important;
+  }
+
+  #item-detail-modal .modal-info-list li strong {
+    text-align: left !important;
+  }
+}
